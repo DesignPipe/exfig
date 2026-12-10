@@ -223,7 +223,7 @@ jobs:
 
       - name: Install Pkl CLI
         run: |
-          curl -sL https://github.com/apple/pkl/releases/download/0.30.2/pkl-linux-amd64 -o /usr/local/bin/pkl
+          curl -fsSL --retry 3 https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-amd64 -o /usr/local/bin/pkl
           chmod +x /usr/local/bin/pkl
 
       - name: Update PklProject version
