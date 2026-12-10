@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.7.0] - 2026-12-10
+
+### Bug Fixes
+
+- **cli**: Link libxml2 statically into the Linux release binary  by @alexey1312 in [#87](https://github.com/DesignPipe/exfig/pull/87)
+
+
+### Documentation
+
+- **readme**: Link the project page by @alexey1312
+
+- **llms**: Regenerate llms-full.txt after the README change by @alexey1312
+
+
+### Other
+
+- **deps**: Update tools, packages and actions 2026-12  by @alexey1312 in [#86](https://github.com/DesignPipe/exfig/pull/86)
+
+
 ## [3.6.2] - 2026-07-30
 
 ### Bug Fixes
