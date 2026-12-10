@@ -142,7 +142,7 @@ jobs:
       - name: Install dependencies
         run: |
           apt-get update
-          apt-get install -y git-lfs pkg-config libxml2-dev libicu-dev liblzma-dev
+          apt-get install -y git-lfs pkg-config libxml2-dev libicu-dev liblzma-dev libssl-dev
           git lfs install
 
       - uses: actions/checkout@v7
