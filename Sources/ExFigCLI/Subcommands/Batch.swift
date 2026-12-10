@@ -212,9 +212,7 @@ extension ExFigCommand {
             resolved: ResolvedBatchSettings,
             ui: TerminalUI
         ) -> BatchCheckpoint? {
-            guard resolved.resume else { return nil }
-
-            guard let existing = try? BatchCheckpoint.load(from: workingDirectory) else {
+            guard resolved.resume, let existing = try? BatchCheckpoint.load(from: workingDirectory) else {
                 return nil
             }
 
@@ -565,11 +563,7 @@ extension ExFigCommand {
             // Get file IDs that have components (those that need nodes)
             let changedFileIds = Set(components.allFileIds())
 
-            guard !changedFileIds.isEmpty else {
-                return nil
-            }
-
-            guard let preFetcher = FileVersionPreFetcher.createPreFetcher(
+            guard !changedFileIds.isEmpty, let preFetcher = FileVersionPreFetcher.createPreFetcher(
                 configuration: preFetchConfig,
                 ui: ui
             ) else {

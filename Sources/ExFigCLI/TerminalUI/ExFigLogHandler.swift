@@ -20,16 +20,12 @@ struct ExFigLogHandler: LogHandler {
         set { metadata[key] = newValue }
     }
 
-    // swiftlint:disable:next function_parameter_count
-    func log(
-        level: Logger.Level,
-        message: Logger.Message,
-        metadata: Logger.Metadata?,
-        source: String,
-        file: String,
-        function: String,
-        line: UInt
-    ) {
+    func log(event: LogEvent) {
+        let level = event.level
+        let message = event.message
+        let file = event.file
+        let line = event.line
+
         // Quiet mode: only show warnings and errors
         if outputMode == .quiet, level < .warning {
             return

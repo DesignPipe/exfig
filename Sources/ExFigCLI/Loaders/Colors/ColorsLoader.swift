@@ -25,8 +25,8 @@ final class ColorsLoader: Sendable {
 
     func load() async throws -> ColorsLoaderOutput {
         guard figmaParams.lightFileId != nil else {
-            throw ExFigError.custom(errorString:
-                "figma.lightFileId is required for legacy Styles API colors export. " +
+            throw ExFigError.custom(
+                errorString: "figma.lightFileId is required for legacy Styles API colors export. " +
                     "Use common.variablesColors or multi-entry colors format instead."
             )
         }
@@ -134,8 +134,7 @@ final class ColorsLoader: Sendable {
     /// Соотносит массив Style и Node чтобы получит массив Color
     private func nodesAndStylesToColors(nodes: [NodeId: Node], styles: [Style]) -> [Color] {
         styles.compactMap { style -> Color? in
-            guard let node = nodes[style.nodeId] else { return nil }
-            guard let fill = node.document.fills.first?.asSolid else { return nil }
+            guard let node = nodes[style.nodeId], let fill = node.document.fills.first?.asSolid else { return nil }
             let alpha: Double = fill.opacity ?? fill.color.a
             let platform = Platform(rawValue: style.description)
 

@@ -283,8 +283,10 @@ final class AssetsProcessorTests: XCTestCase {
             nameStyle: .camelCase
         )
 
-        XCTAssertThrowsError(try processor.process(light: lights, dark: darks, lightHC: lightsHC, darkHC: darksHC)
-            .get())
+        XCTAssertThrowsError(
+            try processor.process(light: lights, dark: darks, lightHC: lightsHC, darkHC: darksHC)
+                .get()
+        )
     }
 
     /// Light count can exceed dark, lightHC and darkHC count

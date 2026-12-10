@@ -206,7 +206,7 @@ struct ImagesExportContextImpl: ImagesExportContextWithGranularCache {
     func withProgress<T: Sendable>(
         _ title: String,
         total: Int,
-        operation: @escaping @Sendable (ProgressReporter) async throws -> T
+        operation: @escaping @Sendable (ExFigCore.ProgressReporter) async throws -> T
     ) async throws -> T {
         try await ui.withProgress(title, total: total) { progress in
             let reporter = ProgressBarReporter(progressBar: progress)
@@ -218,9 +218,9 @@ struct ImagesExportContextImpl: ImagesExportContextWithGranularCache {
 
     private func readSVGData(from fileContents: FileContents) throws -> Data {
         if let data = fileContents.data {
-            return data
+            data
         } else if let dataFile = fileContents.dataFile {
-            return try Data(contentsOf: dataFile)
+            try Data(contentsOf: dataFile)
         } else {
             let filename = fileContents.destination.file.lastPathComponent
             throw SVGRasterizationError.missingData(filename: filename)

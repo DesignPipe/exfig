@@ -74,8 +74,8 @@ extension ExFigCommand.Download {
 
             case .raw:
                 guard let fileId = figmaParams.lightFileId else {
-                    throw ExFigError.custom(errorString:
-                        "figma.lightFileId is required for raw typography download."
+                    throw ExFigError.custom(
+                        errorString: "figma.lightFileId is required for raw typography download."
                     )
                 }
                 try TypographyExportHelper.exportRaw(

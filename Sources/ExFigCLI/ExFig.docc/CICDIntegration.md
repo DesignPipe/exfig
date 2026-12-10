@@ -109,10 +109,10 @@ ExFig CI runs on macOS, Linux (Ubuntu 22.04), and Windows. On Windows:
 
 ```yaml
 # Windows CI example
-- uses: compnerd/gha-setup-swift@v0.3.0
+- uses: compnerd/gha-setup-swift@v0.5.1
   with:
-    branch: swift-6.3-release
-    tag: 6.3-RELEASE
+    swift-version: swift-6.4.3-release
+    swift-build: 6.4.3-RELEASE
 
 - name: Build
   run: swift build

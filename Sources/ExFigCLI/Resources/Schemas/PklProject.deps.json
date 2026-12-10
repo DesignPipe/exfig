@@ -3,9 +3,9 @@
   "resolvedDependencies": {
     "package://pkg.pkl-lang.org/pkl-swift/pkl.swift@0": {
       "type": "remote",
-      "uri": "projectpackage://pkg.pkl-lang.org/pkl-swift/pkl.swift@0.8.0",
+      "uri": "projectpackage://pkg.pkl-lang.org/pkl-swift/pkl.swift@0.8.2",
       "checksums": {
-        "sha256": "78099089810b37e32b06a0ab9afdc6e53e27f529ea766f3262ebf9c485234b3d"
+        "sha256": "3f84b50313eacf6181ef16fb99b757fff0bdb14b086d543e8c5fe8d88184543a"
       }
     }
   }

@@ -57,7 +57,8 @@ func testSomePngOperation() throws {
 ### Swift Version
 
 Windows requires Swift 6.3 (stable release) due to `swift-resvg` artifactbundle compatibility.
-CI uses `compnerd/gha-setup-swift@v0.3.0` with `branch: swift-6.3-release` and `tag: 6.3-RELEASE` (action prepends `swift-` to the tag).
+CI uses `compnerd/gha-setup-swift@v0.5.1` with `swift-version: swift-6.4.3-release` and `swift-build: 6.4.3-RELEASE`.
+The package keeps `swift-tools-version: 6.3`, so Swift 6.3 stays the minimum.
 
 ### Conditional Dependencies (Package.swift)
 

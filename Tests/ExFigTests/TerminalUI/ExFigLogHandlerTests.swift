@@ -58,7 +58,7 @@ final class ExFigLogHandlerTests: XCTestCase {
         let handler = ExFigLogHandler(label: "test", outputMode: .normal)
 
         // Should not crash when called
-        handler.log(
+        handler.log(event: LogEvent(
             level: .info,
             message: "Test message",
             metadata: nil,
@@ -66,14 +66,14 @@ final class ExFigLogHandlerTests: XCTestCase {
             file: #file,
             function: #function,
             line: #line
-        )
+        ))
     }
 
     func testLogMethodInVerboseMode() {
         let handler = ExFigLogHandler(label: "test", outputMode: .verbose)
 
         // Should not crash with verbose formatting
-        handler.log(
+        handler.log(event: LogEvent(
             level: .debug,
             message: "Debug message",
             metadata: ["key": "value"],
@@ -81,14 +81,14 @@ final class ExFigLogHandlerTests: XCTestCase {
             file: "/path/to/Test.swift",
             function: "testFunction()",
             line: 42
-        )
+        ))
     }
 
     func testLogMethodInQuietMode() {
         let handler = ExFigLogHandler(label: "test", outputMode: .quiet)
 
         // Info should be suppressed in quiet mode
-        handler.log(
+        handler.log(event: LogEvent(
             level: .info,
             message: "This should be suppressed",
             metadata: nil,
@@ -96,14 +96,14 @@ final class ExFigLogHandlerTests: XCTestCase {
             file: #file,
             function: #function,
             line: #line
-        )
+        ))
     }
 
     func testLogMethodInQuietModeShowsWarnings() {
         let handler = ExFigLogHandler(label: "test", outputMode: .quiet)
 
         // Warnings should still show in quiet mode
-        handler.log(
+        handler.log(event: LogEvent(
             level: .warning,
             message: "Warning message",
             metadata: nil,
@@ -111,14 +111,14 @@ final class ExFigLogHandlerTests: XCTestCase {
             file: #file,
             function: #function,
             line: #line
-        )
+        ))
     }
 
     func testLogMethodInQuietModeShowsErrors() {
         let handler = ExFigLogHandler(label: "test", outputMode: .quiet)
 
         // Errors should still show in quiet mode
-        handler.log(
+        handler.log(event: LogEvent(
             level: .error,
             message: "Error message",
             metadata: nil,
@@ -126,14 +126,14 @@ final class ExFigLogHandlerTests: XCTestCase {
             file: #file,
             function: #function,
             line: #line
-        )
+        ))
     }
 
     func testLogMethodInPlainMode() {
         let handler = ExFigLogHandler(label: "test", outputMode: .plain)
 
         // Should format without colors
-        handler.log(
+        handler.log(event: LogEvent(
             level: .warning,
             message: "Plain warning",
             metadata: nil,
@@ -141,7 +141,7 @@ final class ExFigLogHandlerTests: XCTestCase {
             file: #file,
             function: #function,
             line: #line
-        )
+        ))
     }
 
     // MARK: - All Log Levels
@@ -152,7 +152,7 @@ final class ExFigLogHandlerTests: XCTestCase {
 
         for level in levels {
             // Should not crash for any log level
-            handler.log(
+            handler.log(event: LogEvent(
                 level: level,
                 message: "Test \(level)",
                 metadata: nil,
@@ -160,7 +160,7 @@ final class ExFigLogHandlerTests: XCTestCase {
                 file: #file,
                 function: #function,
                 line: #line
-            )
+            ))
         }
     }
 }

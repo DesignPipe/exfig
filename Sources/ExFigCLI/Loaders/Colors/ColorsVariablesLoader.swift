@@ -45,8 +45,8 @@ final class ColorsVariablesLoader: Sendable {
         var tokenMetadata: [String: ColorTokenMetadata] = [:]
 
         let variables: [Variable] = collection.variableIds.compactMap { tokenId in
-            guard let variableMeta = meta.variables[tokenId] else { return nil }
-            guard variableMeta.deletedButReferenced != true else { return nil }
+            guard let variableMeta = meta.variables[tokenId],
+                  variableMeta.deletedButReferenced != true else { return nil }
 
             // Collect description and metadata
             let desc = variableMeta.description.trimmingCharacters(in: .whitespacesAndNewlines)

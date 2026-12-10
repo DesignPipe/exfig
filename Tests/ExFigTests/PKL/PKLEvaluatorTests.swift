@@ -35,7 +35,7 @@ struct PKLEvaluatorTests {
     }
 
     @Test("Throws configNotFound for nonexistent file")
-    func throwsConfigNotFoundForMissingFile() async throws {
+    func throwsConfigNotFoundForMissingFile() async {
         let fakePath = URL(fileURLWithPath: "/nonexistent/path/config.pkl")
 
         await #expect(throws: PKLError.self) {
@@ -44,7 +44,7 @@ struct PKLEvaluatorTests {
     }
 
     @Test("Throws error for invalid PKL syntax")
-    func throwsErrorForInvalidSyntax() async throws {
+    func throwsErrorForInvalidSyntax() async {
         let configPath = Self.fixturesPath.appendingPathComponent("invalid-syntax.pkl")
 
         await #expect(throws: (any Error).self) {

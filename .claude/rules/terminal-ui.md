@@ -72,7 +72,7 @@ try await ui.withProgress("Downloading", total: files.count) { progress in
 
 - `Spinner` and `ProgressBar` use `DispatchQueue` (not Swift actors) for smooth 12 FPS rendering
 - All terminal output routes through `TerminalOutputManager` to prevent race conditions
-- `Lock<T>` wrapper provides thread-safe state with NSLock (compatible with macOS 13.0+)
+- `Lock<T>` wrapper provides thread-safe state with NSLock (compatible with macOS 14.0+)
 
 **Batch Mode Progress Display:**
 

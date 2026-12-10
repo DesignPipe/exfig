@@ -45,7 +45,7 @@ struct ParallelMapEntriesTests {
     }
 
     @Test("Error propagation cancels remaining tasks")
-    func errorPropagation() async throws {
+    func errorPropagation() async {
         struct TestError: Error {}
 
         await #expect(throws: TestError.self) {

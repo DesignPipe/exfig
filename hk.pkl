@@ -1,5 +1,5 @@
-amends "package://github.com/jdx/hk/releases/download/v1.53.0/hk@1.53.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v1.53.0/hk@1.53.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 
 // =============================================================================
 // hk Configuration for ExFig
@@ -35,7 +35,7 @@ local swift_linters = new Mapping<String, Step> {
     }
     ["swiftlint"] {
         glob = List("*.swift")
-        fix = "swiftlint --fix {{files}}"
+        fix = "swiftlint --fix --force-exclude {{files}}"
         batch = true
         stage = List("*.swift")
         hide = true
@@ -44,7 +44,7 @@ local swift_linters = new Mapping<String, Step> {
     // Strict check after fix to catch unfixable errors
     ["swiftlint-strict"] {
         glob = List("*.swift")
-        check = "swiftlint lint --strict --quiet {{files}}"
+        check = "swiftlint lint --strict --quiet --force-exclude {{files}}"
         batch = true
         depends = "swiftlint"
         hide = true

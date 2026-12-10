@@ -26,7 +26,7 @@ jobs:
             platform: linux-x64
             build-path: x86_64-unknown-linux-gnu/release
             archive-name: exfig-linux-x64
-            container: swift:6.3-jammy
+            container: swift:6.4.3-jammy
             extra-flags: --static-swift-stdlib -Xlinker -lcurl -Xlinker -lxml2 -Xlinker -lssl -Xlinker -lcrypto -Xlinker -lz
           - os: windows-latest
             platform: windows-x64
@@ -51,17 +51,17 @@ jobs:
 
       - name: Install Swift (Windows)
         if: matrix.platform == 'windows-x64'
-        uses: compnerd/gha-setup-swift@v0.4.0
+        uses: compnerd/gha-setup-swift@v0.5.1
         with:
-          swift-version: swift-6.3-release
-          swift-build: 6.3-RELEASE
+          swift-version: swift-6.4.3-release
+          swift-build: 6.4.3-RELEASE
 
-      - name: Install Swift 6.3 toolchain (macOS)
+      - name: Install Swift 6.4.3 toolchain (macOS)
         if: matrix.platform == 'macos'
         run: |
-          curl -fLo swift-6.3.pkg "https://download.swift.org/swift-6.3-release/xcode/swift-6.3-RELEASE/swift-6.3-RELEASE-osx.pkg"
-          sudo installer -pkg swift-6.3.pkg -target /
-          TOOLCHAINS=$(plutil -extract CFBundleIdentifier raw /Library/Developer/Toolchains/swift-6.3-RELEASE.xctoolchain/Info.plist)
+          curl -fLo swift-6.4.3.pkg "https://download.swift.org/swift-6.4.3-release/xcode/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-osx.pkg"
+          sudo installer -pkg swift-6.4.3.pkg -target /
+          TOOLCHAINS=$(plutil -extract CFBundleIdentifier raw /Library/Developer/Toolchains/swift-6.4.3-RELEASE.xctoolchain/Info.plist)
           echo "TOOLCHAINS=$TOOLCHAINS" >> "$GITHUB_ENV"
 
       - name: Install system dependencies (Linux)
@@ -91,9 +91,10 @@ jobs:
       - name: Build release binary (macOS)
         if: matrix.platform == 'macos'
         run: |
-          # Build each architecture separately to avoid xcodebuild issues with binary targets
-          swift build -c release --arch arm64
-          swift build -c release --arch x86_64
+          # Build each architecture separately to avoid xcodebuild issues with binary targets.
+          # The native build system keeps the .build/<triple>/release layout that the archive steps use.
+          swift build -c release --arch arm64 --build-system native
+          swift build -c release --arch x86_64 --build-system native
           # Create universal binary
           mkdir -p .build/apple/Products/Release
           lipo -create \
@@ -101,26 +102,27 @@ jobs:
             .build/x86_64-apple-macosx/release/exfig \
             -output .build/apple/Products/Release/exfig
           # Copy resource bundles from arm64 build (they're arch-independent)
-          cp -r .build/arm64-apple-macosx/release/*.bundle .build/apple/Products/Release/
+          cp -R .build/arm64-apple-macosx/release/*.bundle .build/apple/Products/Release/
 
       - name: Build release binary (Linux)
         if: matrix.platform == 'linux-x64'
-        run: swift build -c release ${{ matrix.extra-flags }}
+        run: swift build -c release --build-system native ${{ matrix.extra-flags }}
 
       - name: Build release binary (Windows)
         if: matrix.platform == 'windows-x64'
-        run: swift build -c release
+        # Visual Studio 18 STL wants Clang 22; Swift 6.4.3 has Clang 21 (see ci.yml).
+        run: swift build -c release --build-system native -Xcc -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -Xcxx -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
 
       - name: Create release archive (macOS)
         if: matrix.platform == 'macos'
         run: |
           mkdir -p dist
           cp .build/${{ matrix.build-path }}/exfig dist/ExFig
-          cp -r .build/${{ matrix.build-path }}/exfig_AndroidExport.bundle dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_XcodeExport.bundle dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_FlutterExport.bundle dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_WebExport.bundle dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_ExFigCLI.bundle dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_AndroidExport.bundle dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_XcodeExport.bundle dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_FlutterExport.bundle dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_WebExport.bundle dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_ExFigCLI.bundle dist/
           cp LICENSE dist/
           cd dist && zip -r ../${{ matrix.archive-name }}.zip .
 
@@ -129,11 +131,11 @@ jobs:
         run: |
           mkdir -p dist
           cp .build/${{ matrix.build-path }}/exfig dist/ExFig
-          cp -r .build/${{ matrix.build-path }}/exfig_AndroidExport.resources dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_XcodeExport.resources dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_FlutterExport.resources dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_WebExport.resources dist/
-          cp -r .build/${{ matrix.build-path }}/exfig_ExFigCLI.resources dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_AndroidExport.resources dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_XcodeExport.resources dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_FlutterExport.resources dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_WebExport.resources dist/
+          cp -R .build/${{ matrix.build-path }}/exfig_ExFigCLI.resources dist/
           cp LICENSE dist/
           cd dist && tar -czf ../${{ matrix.archive-name }}.tar.gz -- *
 
@@ -221,7 +223,7 @@ jobs:
 
       - name: Install Pkl CLI
         run: |
-          curl -sL https://github.com/apple/pkl/releases/download/0.30.2/pkl-linux-amd64 -o /usr/local/bin/pkl
+          curl -fsSL --retry 3 https://github.com/apple/pkl/releases/download/0.33.1/pkl-linux-amd64 -o /usr/local/bin/pkl
           chmod +x /usr/local/bin/pkl
 
       - name: Update PklProject version
@@ -238,7 +240,7 @@ jobs:
       - name: Generate shell completions
         run: |
           set -euo pipefail
-          USAGE_VERSION="3.0.0"
+          USAGE_VERSION="7.6.0"
           curl --fail -sL "https://github.com/jdx/usage/releases/download/v${USAGE_VERSION}/usage-x86_64-unknown-linux-gnu.tar.gz" -o usage.tar.gz
           tar xzf usage.tar.gz
           chmod +x usage

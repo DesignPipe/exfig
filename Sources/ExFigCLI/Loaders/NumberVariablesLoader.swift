@@ -65,8 +65,7 @@ final class NumberVariablesLoader: Sendable {
         var warnings: [ExFigWarning] = []
 
         for variableId in collection.value.variableIds {
-            guard let variable = meta.variables[variableId] else { continue }
-            guard isFloatVariable(variable) else { continue }
+            guard let variable = meta.variables[variableId], isFloatVariable(variable) else { continue }
 
             if let token = processVariable(variable, modeId: modeId, meta: meta, warnings: &warnings) {
                 switch token.tokenType {
@@ -80,8 +79,7 @@ final class NumberVariablesLoader: Sendable {
     }
 
     private func isFloatVariable(_ variable: VariableValue) -> Bool {
-        guard variable.deletedButReferenced != true else { return false }
-        guard variable.resolvedType == "FLOAT" else { return false }
+        guard variable.deletedButReferenced != true, variable.resolvedType == "FLOAT" else { return false }
         if let filter {
             return AssetsFilter(filter: filter).match(name: variable.name)
         }
@@ -147,8 +145,7 @@ final class NumberVariablesLoader: Sendable {
         depth: Int = 0
     ) -> ResolveResult {
         guard depth < 10 else { return .depthExceeded }
-        guard let variable = meta.variables[alias.id] else { return .unresolved }
-        guard variable.deletedButReferenced != true else { return .unresolved }
+        guard let variable = meta.variables[alias.id], variable.deletedButReferenced != true else { return .unresolved }
 
         let collection = meta.variableCollections[variable.variableCollectionId]
         let resolvedModeId = collection?.modes.first(where: { $0.name == "Value" })?.modeId

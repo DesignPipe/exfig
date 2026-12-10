@@ -8,8 +8,7 @@ extension ExFigCommand {
         static let configuration = CommandConfiguration(
             commandName: "colors",
             abstract: "Exports colors from Figma",
-            discussion:
-            "Exports light and dark color palette from Figma to Xcode / Android Studio project"
+            discussion: "Exports light and dark color palette from Figma to Xcode / Android Studio project"
         )
 
         @OptionGroup

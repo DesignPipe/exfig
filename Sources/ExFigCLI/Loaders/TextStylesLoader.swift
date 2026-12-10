@@ -34,8 +34,7 @@ final class TextStylesLoader: Sendable {
         let nodes = try await loadNodes(fileId: fileId, nodeIds: styles.map(\.nodeId))
 
         return styles.compactMap { style -> TextStyle? in
-            guard let node = nodes[style.nodeId] else { return nil }
-            guard let textStyle = node.document.style else { return nil }
+            guard let node = nodes[style.nodeId], let textStyle = node.document.style else { return nil }
 
             let lineHeight: Double? = textStyle.lineHeightUnit == .intrinsic ? nil : textStyle.lineHeightPx
 

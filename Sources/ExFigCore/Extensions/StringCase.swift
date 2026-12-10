@@ -61,7 +61,7 @@ public extension String {
         var results: [String] = []
 
         for character in [Character](self) {
-            if results.isEmpty && (character.isLetter || character.isNumber) {
+            if results.isEmpty, character.isLetter || character.isNumber {
                 results.append(String(character))
             } else if ((lastCharacter.isLetter || lastCharacter.isNumber) && character.isLowercase) ||
                 (lastCharacter.isNumber && character.isNumber) ||

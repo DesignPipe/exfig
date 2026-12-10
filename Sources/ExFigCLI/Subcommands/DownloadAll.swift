@@ -101,8 +101,8 @@ extension ExFigCommand.Download {
                     return try await loader.load()
                 } else {
                     guard let figmaParams else {
-                        throw ExFigError.custom(errorString:
-                            "figma section is required for legacy Styles API colors export. " +
+                        throw ExFigError.custom(
+                            errorString: "figma section is required for legacy Styles API colors export. " +
                                 "Use common.variablesColors for Variables API instead."
                         )
                     }
@@ -140,8 +140,8 @@ extension ExFigCommand.Download {
 
             case .raw:
                 guard let fileId = figmaParams?.lightFileId else {
-                    throw ExFigError.custom(errorString:
-                        "figma.lightFileId is required for raw colors export."
+                    throw ExFigError.custom(
+                        errorString: "figma.lightFileId is required for raw colors export."
                     )
                 }
                 try ColorExportHelper.exportRaw(
@@ -176,8 +176,8 @@ extension ExFigCommand.Download {
 
             case .raw:
                 guard let fileId = figmaParams.lightFileId else {
-                    throw ExFigError.custom(errorString:
-                        "figma.lightFileId is required for raw typography export."
+                    throw ExFigError.custom(
+                        errorString: "figma.lightFileId is required for raw typography export."
                     )
                 }
                 try TypographyExportHelper.exportRaw(

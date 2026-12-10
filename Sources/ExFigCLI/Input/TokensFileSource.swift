@@ -308,9 +308,7 @@ struct TokensFileSource {
     private func hexToColorValue(_ hex: String) -> ParsedTokenValue.ColorValue? {
         var cleanHex = hex
         if cleanHex.hasPrefix("#") { cleanHex = String(cleanHex.dropFirst()) }
-        guard cleanHex.count == 6 || cleanHex.count == 8 else { return nil }
-
-        guard let hexNum = UInt64(cleanHex, radix: 16) else { return nil }
+        guard cleanHex.count == 6 || cleanHex.count == 8, let hexNum = UInt64(cleanHex, radix: 16) else { return nil }
 
         let r: Double
         let g: Double
@@ -544,8 +542,7 @@ extension TokensFileSource {
     func toColors() -> [Color] {
         assert(isResolved, "resolveAliases() must be called before toColors()")
         return tokens.compactMap { path, token -> Color? in
-            guard case let .color(colorValue) = token.value else { return nil }
-            guard colorValue.components.count >= 3 else { return nil }
+            guard case let .color(colorValue) = token.value, colorValue.components.count >= 3 else { return nil }
 
             return Color(
                 name: path.replacingOccurrences(of: ".", with: "/"),
@@ -563,8 +560,7 @@ extension TokensFileSource {
     func toTextStyles() -> [TextStyle] {
         assert(isResolved, "resolveAliases() must be called before toTextStyles()")
         return tokens.compactMap { path, token -> TextStyle? in
-            guard case let .typography(typo) = token.value else { return nil }
-            guard !typo.fontFamily.isEmpty else { return nil }
+            guard case let .typography(typo) = token.value, !typo.fontFamily.isEmpty else { return nil }
 
             // Default to 16px when fontSize is omitted (common in partial typography tokens)
             let fontSize = typo.fontSize?.value ?? 16

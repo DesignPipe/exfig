@@ -18,8 +18,8 @@ extension String {
             options: NSRegularExpression.MatchingOptions(rawValue: 0),
             range: NSRange(location: 0, length: (self as NSString).length)
         )
-        guard !matches.isEmpty else { return self }
-        guard let lastMatch = matches.last,
+        guard !matches.isEmpty,
+              let lastMatch = matches.last,
               let lastRange = Range(lastMatch.range, in: self)
         else { return self }
         var splitStart = startIndex

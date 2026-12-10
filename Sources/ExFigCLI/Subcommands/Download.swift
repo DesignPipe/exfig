@@ -173,8 +173,8 @@ extension ExFigCommand.Download {
                     return try await loader.load()
                 } else {
                     guard let figmaParams else {
-                        throw ExFigError.custom(errorString:
-                            "figma section is required for legacy Styles API colors export. " +
+                        throw ExFigError.custom(
+                            errorString: "figma section is required for legacy Styles API colors export. " +
                                 "Use common.variablesColors for Variables API instead."
                         )
                     }
@@ -223,8 +223,8 @@ extension ExFigCommand.Download {
                 )
             } else {
                 guard let figmaParams else {
-                    throw ExFigError.custom(errorString:
-                        "figma section is required for raw Styles API export. " +
+                    throw ExFigError.custom(
+                        errorString: "figma section is required for raw Styles API export. " +
                             "Use common.variablesColors for Variables API instead."
                     )
                 }

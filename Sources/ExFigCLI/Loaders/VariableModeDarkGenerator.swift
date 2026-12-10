@@ -390,15 +390,15 @@ struct VariableModeDarkGenerator {
         )
 
         // Cross-file fallback: find variable by name in library, resolve there
-        if darkColor == nil, let libMeta = ctx.libMeta, let libNameIndex = ctx.libNameIndex {
-            if let localVar = ctx.variablesMeta.variables[colorAlias.id] {
-                darkColor = resolveViaLibrary(
-                    variableName: localVar.name,
-                    libMeta: libMeta,
-                    libNameIndex: libNameIndex,
-                    darkModeName: ctx.darkModeName
-                )
-            }
+        if darkColor == nil, let libMeta = ctx.libMeta, let libNameIndex = ctx.libNameIndex,
+           let localVar = ctx.variablesMeta.variables[colorAlias.id]
+        {
+            darkColor = resolveViaLibrary(
+                variableName: localVar.name,
+                libMeta: libMeta,
+                libNameIndex: libNameIndex,
+                darkModeName: ctx.darkModeName
+            )
         }
 
         if let darkColor, lightHex != darkColor.hex || darkColor.changesOpacity {

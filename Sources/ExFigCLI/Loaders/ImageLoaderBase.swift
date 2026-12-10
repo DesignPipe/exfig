@@ -57,13 +57,13 @@ class ImageLoaderBase: @unchecked Sendable {
             return entryFileId
         }
         guard let figmaParams = params.figma else {
-            throw ExFigError.custom(errorString:
-                "figma section is required for icons/images export."
+            throw ExFigError.custom(
+                errorString: "figma section is required for icons/images export."
             )
         }
         guard let fileId = figmaParams.lightFileId else {
-            throw ExFigError.custom(errorString:
-                "figma.lightFileId is required for icons/images export."
+            throw ExFigError.custom(
+                errorString: "figma.lightFileId is required for icons/images export."
             )
         }
         return fileId
@@ -816,13 +816,11 @@ class ImageLoaderBase: @unchecked Sendable {
 
             for batch in batches {
                 // If we've reached max concurrency, wait for one to complete
-                if activeTasks >= maxConcurrentBatches {
-                    if let batchResult = try await group.next() {
-                        results.append(batchResult)
-                        activeTasks -= 1
-                        let completed = completedCounter.increment()
-                        onBatchProgress(completed, totalBatches)
-                    }
+                if activeTasks >= maxConcurrentBatches, let batchResult = try await group.next() {
+                    results.append(batchResult)
+                    activeTasks -= 1
+                    let completed = completedCounter.increment()
+                    onBatchProgress(completed, totalBatches)
                 }
 
                 // Start new batch task
@@ -973,8 +971,8 @@ public extension Component {
 
     /// Whether this component should be skipped (RTL active variant).
     func shouldSkipAsRTLVariant(propertyName: String?, activeValues: [String]? = nil) -> Bool {
-        guard let prop = propertyName, !prop.isEmpty else { return false }
-        guard let value = rtlVariantValue(propertyName: prop) else { return false }
+        guard let prop = propertyName, !prop.isEmpty,
+              let value = rtlVariantValue(propertyName: prop) else { return false }
         let active = activeValues ?? ["On"]
         return active.contains(value)
     }
