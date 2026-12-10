@@ -9,8 +9,8 @@
 # NO global mise installation required - ./bin/mise is self-contained!
 #
 # To update mise version:
-#   1. Regenerate bootstrap: mise generate bootstrap > ./bin/mise
-#   2. Make executable: chmod +x ./bin/mise
+#   1. Regenerate bootstrap: mise generate install-script -w
+#   2. Commit ./bin/mise (the -w flag makes it executable)
 # =============================================================================
 
 [settings]
@@ -34,23 +34,23 @@ git config core.hooksPath .githooks 2>/dev/null || true
 
 [tools]
 # --- Swift Development ---
-swiftformat = "0.62.1" # Swift code formatting
-swiftlint = "0.63.3"   # Swift linting
-xcsift = "1.3.1"      # xcodebuild output filtering
+swiftformat = "0.64.8" # Swift code formatting
+swiftlint = "0.65.1"   # Swift linting
+xcsift = "1.7.5"       # xcodebuild output filtering
 
 # --- Documentation & Formatting ---
-dprint = "0.55.2" # MD/JSON/YAML formatting (Rust, fast)
+dprint = "0.66.3" # MD/JSON/YAML formatting (Rust, fast)
 
 # --- Git & CI ---
-hk = "1.53.0"        # Git hooks manager
+hk = "2.16.0"        # Git hooks manager
 actionlint = "1.7.12" # GitHub Actions linting
-git-cliff = "2.13.1" # Changelog generation
+git-cliff = "2.14.2" # Changelog generation
 
 # --- Configuration ---
-pkl = "0.32.1" # Configuration language (for hk.pkl)
+pkl = "0.33.1" # Configuration language (for hk.pkl)
 
 # --- CLI Spec ---
-usage = "4.0.0" # CLI spec → shell completions, docs, man pages
+usage = "7.6.0" # CLI spec → shell completions, docs, man pages
 
 
 # =============================================================================
@@ -106,14 +106,11 @@ run = "dprint check"
 
 [tasks.format]
 description = "Format all files (Swift + Markdown)"
-run = "hk fix --all 2>&1 | grep -E '^(✔|✗|hk )' || true"
+run = "hk fix --all --quiet"
 
 [tasks.format-check]
 description = "Check all formatting (CI)"
-run = """
-set -o pipefail
-hk check --all 2>&1 | grep -E '^(✔|✗|hk )'
-"""
+run = "hk check --all --quiet"
 
 [tasks.setup]
 description = "Show git hooks status"
@@ -121,10 +118,7 @@ run = "echo 'Git hooks:' && git config core.hooksPath && ls -la .githooks/"
 
 [tasks.pre-commit]
 description = "Run all pre-commit checks"
-run = """
-set -o pipefail
-hk check --all 2>&1 | grep -E '^(✔|✗|hk )'
-"""
+run = "hk check --all --quiet"
 
 [tasks.docs]
 description = "Generate DocC documentation"

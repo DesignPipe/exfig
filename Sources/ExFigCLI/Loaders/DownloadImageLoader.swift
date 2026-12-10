@@ -193,13 +193,11 @@ final class DownloadImageLoader: Sendable {
             var activeTasks = 0
 
             for batch in batches {
-                if activeTasks >= maxConcurrentBatches {
-                    if let batchResult = try await group.next() {
-                        results.append(batchResult)
-                        activeTasks -= 1
-                        let completed = completedCounter.increment()
-                        onBatchProgress(completed, totalBatches)
-                    }
+                if activeTasks >= maxConcurrentBatches, let batchResult = try await group.next() {
+                    results.append(batchResult)
+                    activeTasks -= 1
+                    let completed = completedCounter.increment()
+                    onBatchProgress(completed, totalBatches)
                 }
 
                 group.addTask { [batch, fileId, format, scale, imagesDict] in

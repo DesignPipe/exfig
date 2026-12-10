@@ -20,9 +20,9 @@ public struct AssetsFilter: Sendable {
     public func match(name: String) -> Bool {
         filters.contains(where: { filter -> Bool in
             if filter.contains("*") {
-                return wildcard(name, pattern: filter)
+                wildcard(name, pattern: filter)
             } else {
-                return name == filter
+                name == filter
             }
         })
     }

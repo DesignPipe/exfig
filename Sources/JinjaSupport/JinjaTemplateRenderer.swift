@@ -72,7 +72,9 @@ public final class JinjaTemplateRenderer: @unchecked Sendable {
             }
         }
         do {
-            let template = try Template(source)
+            // swift-jinja 3 drops a single trailing newline by default (as Jinja2 does).
+            // Keep it so that generated files end with a newline.
+            let template = try Template(source, with: Template.Options(keepTrailingNewline: true))
             return try template.render(jinjaContext)
         } catch let error as TemplateLoadError {
             throw error

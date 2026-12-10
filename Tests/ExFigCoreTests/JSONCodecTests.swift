@@ -300,7 +300,7 @@ struct JSONCodecTests {
     // MARK: - Error Handling Tests
 
     @Test
-    func decodeInvalidJSON() throws {
+    func decodeInvalidJSON() {
         let invalidData = Data("not valid json {{{".utf8)
 
         #expect(throws: (any Error).self) {
@@ -310,7 +310,7 @@ struct JSONCodecTests {
     }
 
     @Test
-    func decodeEmptyData() throws {
+    func decodeEmptyData() {
         let emptyData = Data()
 
         #expect(throws: (any Error).self) {
@@ -320,7 +320,7 @@ struct JSONCodecTests {
     }
 
     @Test
-    func decodeTypeMismatch() throws {
+    func decodeTypeMismatch() {
         // JSON has string "id", but model expects Int
         let json = """
         {"id": "not_an_int", "name": "test"}

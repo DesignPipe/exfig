@@ -142,7 +142,7 @@ struct IconsExportContextImpl: IconsExportContextWithGranularCache {
     func withProgress<T: Sendable>(
         _ title: String,
         total: Int,
-        operation: @escaping @Sendable (ProgressReporter) async throws -> T
+        operation: @escaping @Sendable (ExFigCore.ProgressReporter) async throws -> T
     ) async throws -> T {
         try await ui.withProgress(title, total: total) { progress in
             // Wrap ProgressBar to conform to ProgressReporter
@@ -262,7 +262,7 @@ struct IconsExportContextImpl: IconsExportContextWithGranularCache {
 // MARK: - ProgressBarReporter
 
 /// Wrapper to make ProgressBar conform to ProgressReporter protocol.
-struct ProgressBarReporter: ProgressReporter {
+struct ProgressBarReporter: ExFigCore.ProgressReporter {
     let progressBar: ProgressBar
 
     func update(current: Int) {

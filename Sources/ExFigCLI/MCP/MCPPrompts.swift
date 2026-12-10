@@ -40,9 +40,9 @@
         static func get(name: String, arguments: [String: String]?) throws -> GetPrompt.Result {
             switch name {
             case "setup-config":
-                return try getSetupConfig(arguments: arguments)
+                try getSetupConfig(arguments: arguments)
             case "troubleshoot-export":
-                return try getTroubleshoot(arguments: arguments)
+                try getTroubleshoot(arguments: arguments)
             default:
                 throw MCPError.invalidParams("Unknown prompt: \(name)")
             }

@@ -56,7 +56,7 @@ struct DeletedVariablesRule: LintRule {
             fileIds.insert(defaultFileId)
         }
 
-        /// Icons with variablesDarkMode
+        // Icons with variablesDarkMode
         func addFromIcons(_ icons: [some Common_FrameSource]?) {
             for entry in icons ?? [] {
                 if let vdm = entry.variablesDarkMode {

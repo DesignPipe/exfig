@@ -28,11 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install Swift 6.3 toolchain
+      - name: Install Swift 6.4.3 toolchain
         run: |
-          curl -fLo swift-6.3.pkg "https://download.swift.org/swift-6.3-release/xcode/swift-6.3-RELEASE/swift-6.3-RELEASE-osx.pkg"
-          sudo installer -pkg swift-6.3.pkg -target /
-          TOOLCHAINS=$(plutil -extract CFBundleIdentifier raw /Library/Developer/Toolchains/swift-6.3-RELEASE.xctoolchain/Info.plist)
+          curl -fLo swift-6.4.3.pkg "https://download.swift.org/swift-6.4.3-release/xcode/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-osx.pkg"
+          sudo installer -pkg swift-6.4.3.pkg -target /
+          TOOLCHAINS=$(plutil -extract CFBundleIdentifier raw /Library/Developer/Toolchains/swift-6.4.3-RELEASE.xctoolchain/Info.plist)
           echo "TOOLCHAINS=$TOOLCHAINS" >> "$GITHUB_ENV"
 
       - name: Build DocC

@@ -125,14 +125,14 @@ struct MockImagesExportContext: ImagesExportContext {
     func withProgress<T: Sendable>(
         _ title: String,
         total: Int,
-        operation: @escaping @Sendable (ProgressReporter) async throws -> T
+        operation: @escaping @Sendable (ExFigCore.ProgressReporter) async throws -> T
     ) async throws -> T {
         try await operation(MockImagesProgressReporter())
     }
 }
 
 /// Mock ProgressReporter for images testing.
-struct MockImagesProgressReporter: ProgressReporter {
+struct MockImagesProgressReporter: ExFigCore.ProgressReporter {
     func update(current: Int) {}
     func increment() {}
 }

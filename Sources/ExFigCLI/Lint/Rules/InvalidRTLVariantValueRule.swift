@@ -108,8 +108,8 @@ struct InvalidRTLVariantValueRule: LintRule {
             guard comp.containingFrame.containingComponentSet != nil else { continue }
 
             for (index, entry) in entries.enumerated() {
-                guard matchesEntry(comp, entry) else { continue }
-                guard let value = comp.rtlVariantValue(propertyName: entry.rtlProperty) else { continue }
+                guard matchesEntry(comp, entry),
+                      let value = comp.rtlVariantValue(propertyName: entry.rtlProperty) else { continue }
 
                 if !entryValidValues[index].contains(value) {
                     let iconName = comp.iconName

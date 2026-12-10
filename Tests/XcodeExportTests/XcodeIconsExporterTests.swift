@@ -737,8 +737,10 @@ final class XcodeIconsExporterTests: XCTestCase {
             XCTAssertEqual(result.count, 4)
             XCTAssertTrue(result[0].destination.url.absoluteString.hasSuffix("Contents.json"))
             XCTAssertTrue(result[1].destination.url.absoluteString.hasSuffix("ic24TabBarHome.imageset/Contents.json"))
-            XCTAssertTrue(result[2].destination.url.absoluteString
-                .hasSuffix("ic24TabBarHome.imageset/ic24TabBarHome.pdf"))
+            XCTAssertTrue(
+                result[2].destination.url.absoluteString
+                    .hasSuffix("ic24TabBarHome.imageset/ic24TabBarHome.pdf")
+            )
             XCTAssertTrue(result[3].destination.url.absoluteString.hasSuffix("UIImage+extension.swift"))
 
             let content = result[1].data
@@ -787,8 +789,10 @@ final class XcodeIconsExporterTests: XCTestCase {
             XCTAssertEqual(result.count, 4)
             XCTAssertTrue(result[0].destination.url.absoluteString.hasSuffix("Contents.json"))
             XCTAssertTrue(result[1].destination.url.absoluteString.hasSuffix("ic24TabBarHome.imageset/Contents.json"))
-            XCTAssertTrue(result[2].destination.url.absoluteString
-                .hasSuffix("ic24TabBarHome.imageset/ic24TabBarHome.pdf"))
+            XCTAssertTrue(
+                result[2].destination.url.absoluteString
+                    .hasSuffix("ic24TabBarHome.imageset/ic24TabBarHome.pdf")
+            )
             XCTAssertTrue(result[3].destination.url.absoluteString.hasSuffix("UIImage+extension.swift"))
 
             let content = result[1].data

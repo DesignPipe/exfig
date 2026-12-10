@@ -87,14 +87,14 @@ struct MockWebIconsExportContext: IconsExportContext {
     func withProgress<T: Sendable>(
         _ title: String,
         total: Int,
-        operation: @escaping @Sendable (ProgressReporter) async throws -> T
+        operation: @escaping @Sendable (ExFigCore.ProgressReporter) async throws -> T
     ) async throws -> T {
         try await operation(MockWebIconsProgressReporter())
     }
 }
 
 /// Mock ProgressReporter for testing.
-struct MockWebIconsProgressReporter: ProgressReporter {
+struct MockWebIconsProgressReporter: ExFigCore.ProgressReporter {
     func update(current: Int) {}
     func increment() {}
 }

@@ -68,11 +68,11 @@ extension Common {
     /// Naming style for generated code identifiers.
     public enum NameStyle: String, CaseIterable, CodingKeyRepresentable, Decodable, Hashable, Sendable {
         case camelCase = "camelCase"
-        case snake_case = "snake_case"
+        case snakeCase = "snake_case"
         case pascalCase = "PascalCase"
         case flatCase = "flatCase"
         case kebabCase = "kebab-case"
-        case sCREAMING_SNAKE_CASE = "SCREAMING_SNAKE_CASE"
+        case screamingSnakeCase = "SCREAMING_SNAKE_CASE"
     }
 
     /// Vector format for icons.

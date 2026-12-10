@@ -35,14 +35,12 @@ public final class XcodeImagesExporter: XcodeImagesExporterBase {
         var result = [contentsFile] + imageAssetsFiles + extensionFiles
 
         // Generate Code Connect file if URL is configured
-        if let codeConnectURL = output.codeConnectSwiftURL {
-            if let codeConnectFile = try generateCodeConnect(
-                imagePacks: assets,
-                url: codeConnectURL,
-                allAssetMetadata: allAssetMetadata
-            ) {
-                result.append(codeConnectFile)
-            }
+        if let codeConnectURL = output.codeConnectSwiftURL, let codeConnectFile = try generateCodeConnect(
+            imagePacks: assets,
+            url: codeConnectURL,
+            allAssetMetadata: allAssetMetadata
+        ) {
+            result.append(codeConnectFile)
         }
 
         return result
@@ -69,14 +67,12 @@ public final class XcodeImagesExporter: XcodeImagesExporterBase {
         var result = try generateExtensions(names: imageNames, append: append)
 
         // Generate Code Connect file if URL is configured
-        if let codeConnectURL = output.codeConnectSwiftURL {
-            if let codeConnectFile = try generateCodeConnect(
-                imagePacks: assets,
-                url: codeConnectURL,
-                allAssetMetadata: allAssetMetadata
-            ) {
-                result.append(codeConnectFile)
-            }
+        if let codeConnectURL = output.codeConnectSwiftURL, let codeConnectFile = try generateCodeConnect(
+            imagePacks: assets,
+            url: codeConnectURL,
+            allAssetMetadata: allAssetMetadata
+        ) {
+            result.append(codeConnectFile)
         }
 
         return result
@@ -116,14 +112,12 @@ public final class XcodeImagesExporter: XcodeImagesExporterBase {
         var result = [contentsFile] + imageAssetsFiles + extensionFiles
 
         // Generate Code Connect file if URL is configured
-        if let codeConnectURL = output.codeConnectSwiftURL {
-            if let codeConnectFile = try generateCodeConnect(
-                imagePacks: assets,
-                url: codeConnectURL,
-                allAssetMetadata: allAssetMetadata
-            ) {
-                result.append(codeConnectFile)
-            }
+        if let codeConnectURL = output.codeConnectSwiftURL, let codeConnectFile = try generateCodeConnect(
+            imagePacks: assets,
+            url: codeConnectURL,
+            allAssetMetadata: allAssetMetadata
+        ) {
+            result.append(codeConnectFile)
         }
 
         return result
