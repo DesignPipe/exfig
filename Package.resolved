@@ -1,5 +1,5 @@
 {
-  "originHash" : "362c1be478bca444af3f588377e5aaa66c57c7a3695c281447da1d9ceb16201d",
+  "originHash" : "1cfbef717a9d770d115d667910b789a00f7681e21a6754417d794b0eeb527305",
   "pins" : [
     {
       "identity" : "aexml",
@@ -69,8 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/apple/pkl-swift",
       "state" : {
-        "revision" : "00f4b15c0941e137bf90de712b6fb643c9f0880a",
-        "version" : "0.10.0"
+        "revision" : "40e5decb9481c8c5d8c64389255166023c936900",
+        "version" : "0.8.2"
       }
     },
     {

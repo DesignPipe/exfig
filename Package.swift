@@ -18,7 +18,9 @@ var packageDependencies: [Package.Dependency] = [
     // swift-docc-plugin added conditionally below (not available on Windows)
     .package(url: "https://github.com/alexey1312/swift-resvg.git", exact: "0.45.1-swift.15"),
     .package(url: "https://github.com/mattt/swift-yyjson", from: "0.6.1"),
-    .package(url: "https://github.com/apple/pkl-swift", from: "0.10.0"),
+    // pkl-swift 0.9 and 0.10 do not compile on Windows (`FileHandle.fileDescriptor`).
+    // The fix (apple/pkl-swift#194) is not released yet. Stay on 0.8.x until it is.
+    .package(url: "https://github.com/apple/pkl-swift", .upToNextMinor(from: "0.8.2")),
     .package(url: "https://github.com/DesignPipe/swift-svgkit.git", from: "0.2.0"),
     .package(url: "https://github.com/DesignPipe/swift-figma-api.git", from: "0.4.0"),
     .package(url: "https://github.com/DesignPipe/swift-penpot-api.git", from: "0.1.0"),

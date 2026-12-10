@@ -36,11 +36,10 @@ Fix: `git checkout --` the files whose schema you didn't touch, then
 
 ## Enum Bridging
 
-Generated enums use PKL raw values converted to Swift case names by the pkl-swift codegen.
-Since pkl-swift 0.10, the codegen converts all raw values to lower camel case:
-- `"snake_case"` → `.snakeCase`
-- `"kebab-case"` → `.kebabCase`
-- `"SCREAMING_SNAKE_CASE"` → `.screamingSnakeCase`
+Generated enums use PKL raw values converted to Swift case names by the pkl-swift codegen:
+- `"snake_case"` → `.snake_case` (underscore preserved)
+- `"kebab-case"` → `.kebabCase` (hyphen converted to camelCase)
+- `"SCREAMING_SNAKE_CASE"` → `.sCREAMING_SNAKE_CASE`
 
 **Gotcha:** After regenerating, check bridging switch statements in `Sources/ExFig-*/Config/*Entry.swift` — case names may change.
 

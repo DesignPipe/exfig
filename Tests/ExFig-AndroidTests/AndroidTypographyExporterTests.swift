@@ -54,11 +54,11 @@ final class AndroidTypographyExporterTests: XCTestCase {
             fileId: nil,
             nameValidateRegexp: nil,
             nameReplaceRegexp: nil,
-            nameStyle: .snakeCase,
+            nameStyle: .snake_case,
             composePackageName: nil
         )
 
-        XCTAssertEqual(entry.nameStyle, Common.NameStyle.snakeCase)
+        XCTAssertEqual(entry.nameStyle, Common.NameStyle.snake_case)
         XCTAssertNil(entry.composePackageName)
     }
 
@@ -82,7 +82,7 @@ final class AndroidTypographyExporterTests: XCTestCase {
             fileId: nil,
             nameValidateRegexp: nil,
             nameReplaceRegexp: nil,
-            nameStyle: .snakeCase,
+            nameStyle: .snake_case,
             composePackageName: nil
         )
         let sourceInput = entry.typographySourceInput(fileId: "default-file-id", timeout: 30.0)
@@ -96,7 +96,7 @@ final class AndroidTypographyExporterTests: XCTestCase {
             fileId: nil,
             nameValidateRegexp: nil,
             nameReplaceRegexp: nil,
-            nameStyle: .snakeCase,
+            nameStyle: .snake_case,
             composePackageName: nil
         )
         let sourceInput = entry.typographySourceInput(fileId: "default-file-id", timeout: nil)
@@ -110,7 +110,7 @@ final class AndroidTypographyExporterTests: XCTestCase {
             fileId: "entry-specific-file",
             nameValidateRegexp: nil,
             nameReplaceRegexp: nil,
-            nameStyle: .snakeCase,
+            nameStyle: .snake_case,
             composePackageName: nil
         )
         let sourceInput = entry.typographySourceInput(fileId: "default-file-id", timeout: nil)
