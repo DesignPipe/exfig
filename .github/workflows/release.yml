@@ -91,9 +91,10 @@ jobs:
       - name: Build release binary (macOS)
         if: matrix.platform == 'macos'
         run: |
-          # Build each architecture separately to avoid xcodebuild issues with binary targets
-          swift build -c release --arch arm64
-          swift build -c release --arch x86_64
+          # Build each architecture separately to avoid xcodebuild issues with binary targets.
+          # The native build system keeps the .build/<triple>/release layout that the archive steps use.
+          swift build -c release --arch arm64 --build-system native
+          swift build -c release --arch x86_64 --build-system native
           # Create universal binary
           mkdir -p .build/apple/Products/Release
           lipo -create \
@@ -105,11 +106,11 @@ jobs:
 
       - name: Build release binary (Linux)
         if: matrix.platform == 'linux-x64'
-        run: swift build -c release ${{ matrix.extra-flags }}
+        run: swift build -c release --build-system native ${{ matrix.extra-flags }}
 
       - name: Build release binary (Windows)
         if: matrix.platform == 'windows-x64'
-        run: swift build -c release
+        run: swift build -c release --build-system native
 
       - name: Create release archive (macOS)
         if: matrix.platform == 'macos'
