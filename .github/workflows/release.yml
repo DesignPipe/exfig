@@ -110,7 +110,8 @@ jobs:
 
       - name: Build release binary (Windows)
         if: matrix.platform == 'windows-x64'
-        run: swift build -c release --build-system native
+        # Visual Studio 18 STL wants Clang 22; Swift 6.4.3 has Clang 21 (see ci.yml).
+        run: swift build -c release --build-system native -Xcc -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -Xcxx -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
 
       - name: Create release archive (macOS)
         if: matrix.platform == 'macos'
