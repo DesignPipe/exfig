@@ -17,7 +17,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 LINK_DIR="$PROJECT_ROOT/.build/static-libxml2"
-LIB_DIR="/usr/lib/$(gcc -dumpmachine)"
+LIB_DIR="/usr/lib/$(uname -m)-linux-gnu"
 
 # Static libraries that libxml2 needs, from its pkg-config file.
 # Libraries that every distribution has with the same soname stay dynamic.
