@@ -27,7 +27,6 @@ jobs:
             build-path: x86_64-unknown-linux-gnu/release
             archive-name: exfig-linux-x64
             container: swift:6.4.3-jammy
-            extra-flags: --static-swift-stdlib -Xlinker -lcurl -Xlinker -lxml2 -Xlinker -lssl -Xlinker -lcrypto -Xlinker -lz
           - os: windows-latest
             platform: windows-x64
             build-path: x86_64-unknown-windows-msvc/release
@@ -42,7 +41,7 @@ jobs:
         if: matrix.platform == 'linux-x64'
         run: |
           apt-get update
-          apt-get install -y git-lfs
+          apt-get install -y git-lfs pkg-config libxml2-dev libicu-dev liblzma-dev
           git lfs install
 
       - uses: actions/checkout@v7
@@ -106,7 +105,7 @@ jobs:
 
       - name: Build release binary (Linux)
         if: matrix.platform == 'linux-x64'
-        run: swift build -c release --build-system native ${{ matrix.extra-flags }}
+        run: ./Scripts/build-linux-release.sh
 
       - name: Build release binary (Windows)
         if: matrix.platform == 'windows-x64'

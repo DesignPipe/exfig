@@ -132,6 +132,59 @@ jobs:
         # Build tests separately to avoid hangs from concurrent build + test execution
         run: swift test --skip-build --parallel 2>&1 | xcsift
 
+  linux-release-portability:
+    name: Linux release binary (build)
+    runs-on: ubuntu-latest
+    needs: lint
+    container:
+      image: swift:6.4.3-jammy
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y git-lfs pkg-config libxml2-dev libicu-dev liblzma-dev
+          git lfs install
+
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Build release binary
+        run: ./Scripts/build-linux-release.sh
+
+      - name: Pack binary and resources
+        run: |
+          mkdir -p dist
+          cp .build/x86_64-unknown-linux-gnu/release/exfig dist/ExFig
+          cp -R .build/x86_64-unknown-linux-gnu/release/*.resources dist/
+          tar -czf exfig-linux-x64.tar.gz -C dist .
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: exfig-linux-x64-ci
+          path: exfig-linux-x64.tar.gz
+          retention-days: 3
+
+  linux-release-run:
+    name: Linux release binary (run on ${{ matrix.os }})
+    needs: linux-release-portability
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: exfig-linux-x64-ci
+
+      - name: Run the binary
+        run: |
+          mkdir exfig && tar -xzf exfig-linux-x64.tar.gz -C exfig
+          grep PRETTY_NAME /etc/os-release
+          ldd exfig/ExFig
+          exfig/ExFig --version
+
   build-windows:
     name: Build (Windows)
     runs-on: windows-latest
