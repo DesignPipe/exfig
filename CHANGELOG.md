@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.1.0] - 2026-12-22
+
+### Bug Fixes
+
+- **cli**: Write starter configs that ExFig can export  by @alexey1312 in [#91](https://github.com/DesignPipe/exfig/pull/91)
+
+
+### Documentation
+
+- Correct the config examples that ExFig cannot export  by @alexey1312 in [#92](https://github.com/DesignPipe/exfig/pull/92)
+
+
+### Features
+
+- **config**: Serve the PKL schemas under the exfig: scheme  by @alexey1312 in [#90](https://github.com/DesignPipe/exfig/pull/90)
+
+
 ## [4.0.0] - 2026-12-22
 
 ### Other
