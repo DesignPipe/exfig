@@ -38,11 +38,11 @@
         // MARK: - Tool Handlers
 
         private func registerToolHandlers(server: Server, state: MCPServerState) async {
-            await server.withMethodHandler(ListTools.self) { _ in
+            await server.setHandler(for: ListTools.self) { _, _ in
                 .init(tools: MCPToolDefinitions.allTools)
             }
 
-            await server.withMethodHandler(CallTool.self) { params in
+            await server.setHandler(for: CallTool.self) { params, _ in
                 await MCPToolHandlers.handle(params: params, state: state)
             }
         }
@@ -50,11 +50,11 @@
         // MARK: - Resource Handlers
 
         private func registerResourceHandlers(server: Server) async {
-            await server.withMethodHandler(ListResources.self) { _ in
+            await server.setHandler(for: ListResources.self) { _, _ in
                 .init(resources: MCPResources.allResources, nextCursor: nil)
             }
 
-            await server.withMethodHandler(ReadResource.self) { params in
+            await server.setHandler(for: ReadResource.self) { params, _ in
                 try MCPResources.read(uri: params.uri)
             }
         }
@@ -62,11 +62,11 @@
         // MARK: - Prompt Handlers
 
         private func registerPromptHandlers(server: Server) async {
-            await server.withMethodHandler(ListPrompts.self) { _ in
+            await server.setHandler(for: ListPrompts.self) { _, _ in
                 .init(prompts: MCPPrompts.allPrompts, nextCursor: nil)
             }
 
-            await server.withMethodHandler(GetPrompt.self) { params in
+            await server.setHandler(for: GetPrompt.self) { params, _ in
                 try MCPPrompts.get(name: params.name, arguments: params.arguments)
             }
         }

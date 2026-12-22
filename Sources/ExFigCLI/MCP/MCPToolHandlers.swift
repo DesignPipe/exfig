@@ -26,7 +26,7 @@
                     return try await handleDownload(params: params, state: state)
                 default:
                     return .init(
-                        content: [.text(text: "Unknown tool: \(params.name)", annotations: nil, _meta: nil)],
+                        content: [.text("Unknown tool: \(params.name)")],
                         isError: true
                     )
                 }
@@ -35,14 +35,12 @@
             } catch let error as TokensFileError {
                 return .init(
                     content: [.text(
-                        text: "Token file error: \(error.errorDescription ?? "\(error)")",
-                        annotations: nil,
-                        _meta: nil
+                        "Token file error: \(error.errorDescription ?? "\(error)")"
                     )],
                     isError: true
                 )
             } catch {
-                return .init(content: [.text(text: "Error: \(error)", annotations: nil, _meta: nil)], isError: true)
+                return .init(content: [.text("Error: \(error)")], isError: true)
             }
         }
 
@@ -66,7 +64,7 @@
                 darkMode: darkModes.isEmpty ? nil : darkModes
             )
 
-            return try .init(content: [.text(text: encodeJSON(summary), annotations: nil, _meta: nil)])
+            return try .init(content: [.text(encodeJSON(summary))])
         }
 
         private static func buildPlatformSummary(config: PKLConfig) -> [String: EntrySummary] {
@@ -168,7 +166,7 @@
                 diagnostics: diagnostics
             )
 
-            return try .init(content: [.text(text: encodeJSON(result), annotations: nil, _meta: nil)])
+            return try .init(content: [.text(encodeJSON(result))])
         }
 
         // MARK: - Tokens Info
@@ -176,7 +174,7 @@
         private static func handleTokensInfo(params: CallTool.Parameters) async throws -> CallTool.Result {
             guard let filePath = params.arguments?["file_path"]?.stringValue else {
                 return .init(
-                    content: [.text(text: "Missing required parameter: file_path", annotations: nil, _meta: nil)],
+                    content: [.text("Missing required parameter: file_path")],
                     isError: true
                 )
             }
@@ -213,7 +211,7 @@
                 warnings: source.warnings.isEmpty ? nil : source.warnings
             )
 
-            return try .init(content: [.text(text: encodeJSON(result), annotations: nil, _meta: nil)])
+            return try .init(content: [.text(encodeJSON(result))])
         }
 
         // MARK: - Inspect
@@ -225,7 +223,7 @@
             // Validate inputs before expensive operations (PKL eval, API client)
             guard let resourceType = params.arguments?["resource_type"]?.stringValue else {
                 return .init(
-                    content: [.text(text: "Missing required parameter: resource_type", annotations: nil, _meta: nil)],
+                    content: [.text("Missing required parameter: resource_type")],
                     isError: true
                 )
             }
@@ -256,7 +254,7 @@
                 }
             }
 
-            return try .init(content: [.text(text: encodeJSON(results), annotations: nil, _meta: nil)])
+            return try .init(content: [.text(encodeJSON(results))])
         }
 
         // MARK: - Inspect Helpers
@@ -368,7 +366,7 @@
             if let recovery = error.recoverySuggestion {
                 message += "\n\nSuggestion: \(recovery)"
             }
-            return .init(content: [.text(text: message, annotations: nil, _meta: nil)], isError: true)
+            return .init(content: [.text(message)], isError: true)
         }
 
         /// Encodes a Codable value as pretty-printed JSON with sorted keys.
@@ -430,7 +428,7 @@
                let reportJSON = String(data: reportData, encoding: .utf8)
             {
                 return .init(
-                    content: [.text(text: reportJSON, annotations: nil, _meta: nil)],
+                    content: [.text(reportJSON)],
                     isError: result.exitCode != 0
                 )
             }
@@ -439,10 +437,10 @@
                 let message = result.stderr.isEmpty
                     ? "Export failed with exit code \(result.exitCode)"
                     : result.stderr
-                return .init(content: [.text(text: message, annotations: nil, _meta: nil)], isError: true)
+                return .init(content: [.text(message)], isError: true)
             }
 
-            return .init(content: [.text(text: "{\"success\": true}", annotations: nil, _meta: nil)])
+            return .init(content: [.text("{\"success\": true}")])
         }
 
         private static func handleDownload(
@@ -479,7 +477,7 @@
                 return try await downloadUnifiedTokens(config: config, client: client)
             default:
                 return .init(
-                    content: [.text(text: "Unknown resource_type: \(resourceType)", annotations: nil, _meta: nil)],
+                    content: [.text("Unknown resource_type: \(resourceType)")],
                     isError: true
                 )
             }
@@ -613,9 +611,9 @@
                         resourceType: "colors", format: "raw",
                         tokenCount: result.output.light.count, warnings: warnings
                     )
-                    try content.append(.text(text: encodeJSON(meta), annotations: nil, _meta: nil))
+                    try content.append(.text(encodeJSON(meta)))
                 }
-                try content.append(.text(text: encodeRawColors(result.output), annotations: nil, _meta: nil))
+                try content.append(.text(encodeRawColors(result.output)))
                 return .init(content: content)
             }
 
@@ -650,9 +648,7 @@
 
             if format == "raw" {
                 return try .init(content: [.text(
-                    text: encodeJSON(textStyles.map { RawTextStyle(from: $0) }),
-                    annotations: nil,
-                    _meta: nil
+                    encodeJSON(textStyles.map { RawTextStyle(from: $0) })
                 )])
             }
 
@@ -711,9 +707,7 @@
             if allTokens.isEmpty {
                 return .init(
                     content: [.text(
-                        text: "No token sections configured for export. Check your config file.",
-                        annotations: nil,
-                        _meta: nil
+                        "No token sections configured for export. Check your config file."
                     )],
                     isError: true
                 )
@@ -793,8 +787,8 @@
             }
 
             return try .init(content: [
-                .text(text: encodeJSON(meta), annotations: nil, _meta: nil),
-                .text(text: tokensJSON, annotations: nil, _meta: nil),
+                .text(encodeJSON(meta)),
+                .text(tokensJSON),
             ])
         }
 

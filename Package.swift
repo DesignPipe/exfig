@@ -14,16 +14,17 @@ var packageDependencies: [Package.Dependency] = [
 
     .package(url: "https://github.com/the-swift-collective/libwebp.git", from: "1.4.2"),
     .package(url: "https://github.com/the-swift-collective/libpng.git", from: "1.6.46"),
-    .package(url: "https://github.com/tuist/Noora", from: "0.57.8"),
+    .package(url: "https://github.com/tuist/Noora", from: "0.57.9"),
     // swift-docc-plugin added conditionally below (not available on Windows)
-    .package(url: "https://github.com/alexey1312/swift-resvg.git", exact: "0.45.1-swift.15"),
+    .package(url: "https://github.com/alexey1312/swift-resvg.git", exact: "0.51.0"),
     .package(url: "https://github.com/mattt/swift-yyjson", from: "0.6.1"),
-    // pkl-swift 0.9 and 0.10 do not compile on Windows (`FileHandle.fileDescriptor`).
-    // The fix (apple/pkl-swift#194) is not released yet. Stay on 0.8.x until it is.
+    // pkl-swift 0.9 to 0.11 do not compile on Windows (`FileHandle.fileDescriptor`).
+    // apple/pkl-swift#194 fixed this, but 0.11.0 moved the code and the error came back.
+    // Stay on 0.8.x until a release compiles on Windows.
     .package(url: "https://github.com/apple/pkl-swift", .upToNextMinor(from: "0.8.2")),
-    .package(url: "https://github.com/DesignPipe/swift-svgkit.git", from: "0.2.1"),
-    .package(url: "https://github.com/DesignPipe/swift-figma-api.git", from: "0.4.0"),
-    .package(url: "https://github.com/DesignPipe/swift-penpot-api.git", from: "0.1.0"),
+    .package(url: "https://github.com/DesignPipe/swift-svgkit.git", from: "0.3.0"),
+    .package(url: "https://github.com/DesignPipe/swift-figma-api.git", from: "0.4.1"),
+    .package(url: "https://github.com/DesignPipe/swift-penpot-api.git", from: "0.1.1"),
 ]
 
 var exfigCLIDependencies: [Target.Dependency] = [
@@ -56,7 +57,7 @@ var exfigCLIDependencies: [Target.Dependency] = [
         .package(url: "https://github.com/tuist/XcodeProj.git", from: "9.17.8")
     )
     packageDependencies.append(
-        .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", from: "0.12.1")
+        .package(url: "https://github.com/modelcontextprotocol/swift-sdk.git", from: "1.0.0")
     )
     exfigCLIDependencies.append(
         .product(name: "XcodeProj", package: "XcodeProj")
@@ -74,7 +75,7 @@ var exfigCLIDependencies: [Target.Dependency] = [
 let package = Package(
     name: "exfig",
     platforms: [
-        .macOS(.v14),
+        .macOS(.v15),
     ],
     products: [
         .executable(name: "exfig", targets: ["ExFigCLI"]),
