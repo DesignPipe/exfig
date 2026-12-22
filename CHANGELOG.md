@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.0] - 2026-12-22
+
+### Other
+
+- **deps**: Update tools, packages and Swift 6.4.4  by @alexey1312 in [#89](https://github.com/DesignPipe/exfig/pull/89)
+
+
 ## [3.7.1] - 2026-12-22
 
 ### Bug Fixes
