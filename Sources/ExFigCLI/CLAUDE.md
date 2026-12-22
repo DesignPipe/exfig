@@ -21,6 +21,7 @@ exfig images                → ExportImages
 exfig typography            → ExportTypography
 exfig init                  → GenerateConfigFile
 exfig schemas               → ExtractSchemas
+exfig read                  → ReadSchemas (external module reader for the pkl CLI; stdout is the protocol)
 exfig fetch                 → FetchImages
 exfig download {colors|icons|images|typography|tokens|all} → Download (nested)
 exfig batch                 → Batch

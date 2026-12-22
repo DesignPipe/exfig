@@ -108,6 +108,7 @@ let package = Package(
             dependencies: [
                 "ExFigCore",
                 .product(name: "PklSwift", package: "pkl-swift"),
+                .product(name: "MessagePack", package: "pkl-swift"),
             ],
             exclude: ["CLAUDE.md", "AGENTS.md"]
         ),

@@ -61,7 +61,8 @@ URL bridging lives in `Sources/ExFigCLI/Input/PKLConfigCompat.swift` and platfor
 
 ## PKL Package Versioning
 
-Consumer configs reference published package URIs:
+Configs with `exfig:/ExFig.pkl` use the schemas of the installed ExFig.
+Configs can also reference published package URIs:
 `package://github.com/DesignPipe/exfig/releases/download/v2.0.0-beta.5/exfig@2.0.0-beta.5#/ExFig.pkl`
 Schema changes (defaults, constraints, new fields) only take effect after publishing a new release.
 Don't remove fields from consumer configs until the package version with those defaults is published.

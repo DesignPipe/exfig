@@ -126,6 +126,14 @@ cmd "schemas" help="Extracts PKL schemas to local directory" {
 }
 
 // =============================================================================
+// read
+// =============================================================================
+
+cmd "read" help="Serves PKL schemas to the pkl CLI as an external module reader" {
+    long_help "The pkl CLI starts this command to read exfig: modules, for example: pkl eval --external-module-reader 'exfig=exfig read' exfig.pkl. Do not start it by hand."
+}
+
+// =============================================================================
 // fetch
 // =============================================================================
 

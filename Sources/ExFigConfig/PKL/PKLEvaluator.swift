@@ -14,7 +14,7 @@ extension PklError: @retroactive LocalizedError {
 ///
 /// Usage:
 /// ```swift
-/// let config = try await PKLEvaluator.evaluate(configPath: configURL)
+/// let config = try await PKLEvaluator.evaluate(configPath: configURL, schemas: schemaReader)
 /// print(config.ios?.colors) // [iOS.ColorsEntry]?
 /// ```
 public enum PKLEvaluator {
@@ -100,11 +100,13 @@ public enum PKLEvaluator {
     // swiftlint:enable identifier_name
 
     /// Evaluates a PKL configuration file and returns the typed ExFig module.
-    /// - Parameter configPath: Path to the .pkl configuration file
+    /// - Parameters:
+    ///   - configPath: Path to the .pkl configuration file
+    ///   - schemas: Serves the `exfig:` modules that the config imports
     /// - Returns: Evaluated ExFig module with all platform configurations
     /// - Throws: `PKLError.configNotFound` if file doesn't exist,
     ///           or PklSwift evaluation errors on syntax/type issues
-    public static func evaluate(configPath: URL) async throws -> ExFig.ModuleImpl {
+    public static func evaluate(configPath: URL, schemas: SchemaModuleReader) async throws -> ExFig.ModuleImpl {
         guard FileManager.default.fileExists(atPath: configPath.path) else {
             throw PKLError.configNotFound(path: configPath.path)
         }
@@ -117,7 +119,7 @@ public enum PKLEvaluator {
         options.allowedModules = allowedModules
         options.allowedResources = allowedResources
 
-        return try await PklSwift.withEvaluator(options: options) { evaluator in
+        return try await PklSwift.withEvaluator(options: options.withModuleReader(schemas)) { evaluator in
             try await evaluator.evaluateModule(
                 source: .path(configPath.path),
                 as: ExFig.ModuleImpl.self
@@ -126,11 +128,16 @@ public enum PKLEvaluator {
     }
 
     /// Evaluates a lint-only PKL configuration file.
-    /// - Parameter configPath: Path to the lint .pkl configuration file
+    /// - Parameters:
+    ///   - configPath: Path to the lint .pkl configuration file
+    ///   - schemas: Serves the `exfig:` modules that the config imports
     /// - Returns: Evaluated lint module
     /// - Throws: `PKLError.configNotFound` if file doesn't exist,
     ///           or PklSwift evaluation errors on syntax/type issues
-    public static func evaluateLintConfig(configPath: URL) async throws -> Lint.ModuleImpl {
+    public static func evaluateLintConfig(
+        configPath: URL,
+        schemas: SchemaModuleReader
+    ) async throws -> Lint.ModuleImpl {
         guard FileManager.default.fileExists(atPath: configPath.path) else {
             throw PKLError.configNotFound(path: configPath.path)
         }
@@ -141,7 +148,7 @@ public enum PKLEvaluator {
         options.allowedModules = allowedModules
         options.allowedResources = allowedResources
 
-        return try await PklSwift.withEvaluator(options: options) { evaluator in
+        return try await PklSwift.withEvaluator(options: options.withModuleReader(schemas)) { evaluator in
             try await evaluator.evaluateModule(
                 source: .path(configPath.path),
                 as: Lint.ModuleImpl.self

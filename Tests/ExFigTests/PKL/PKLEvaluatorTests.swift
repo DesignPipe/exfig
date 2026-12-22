@@ -1,3 +1,4 @@
+@testable import ExFigCLI
 import ExFigConfig
 import Foundation
 import PklSwift
