@@ -18,7 +18,7 @@ import "exfig:/Common.pkl"
 
 The config contains no ExFig version and needs no download.
 When you update ExFig, you also update the schemas.
-The `exfig:` scheme needs an ExFig version later than 3.7.1.
+The `exfig:` scheme needs ExFig 4.1.0 or later.
 
 ### Other Schema Sources
 
@@ -31,7 +31,7 @@ The `exfig:` scheme needs an ExFig version later than 3.7.1.
 A `package://` URI contains the ExFig version two times:
 
 ```pkl
-amends "package://github.com/DesignPipe/exfig/releases/download/v3.7.1/exfig@3.7.1#/ExFig.pkl"
+amends "package://github.com/DesignPipe/exfig/releases/download/v4.1.0/exfig@4.1.0#/ExFig.pkl"
 ```
 
 `exfig schemas` extracts the schema files to `.exfig/schemas/`.
