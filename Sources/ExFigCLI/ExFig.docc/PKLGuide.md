@@ -77,12 +77,12 @@ exfig colors -i exfig.pkl
 
 The `exfig:` URIs name the schemas in the ExFig that evaluates the config.
 The config contains no ExFig version, and an ExFig update also updates the schemas.
-The `exfig:` scheme needs an ExFig version later than 3.7.1.
+The `exfig:` scheme needs ExFig 4.1.0 or later.
 
 To keep one schema version, use the package URI of a release:
 
 ```pkl
-amends "package://github.com/DesignPipe/exfig/releases/download/v3.7.1/exfig@3.7.1#/ExFig.pkl"
+amends "package://github.com/DesignPipe/exfig/releases/download/v4.1.0/exfig@4.1.0#/ExFig.pkl"
 ```
 
 ## Configuration Inheritance
