@@ -84,14 +84,21 @@ struct ApplyPenpotResultTests {
         #expect(!output.contains("typography = new"))
     }
 
-    @Test("Removes common colors/icons/images/typography sections")
+    @Test("Removes common icons/images/typography sections")
     func removesCommonSections() {
         let result = makePenpotResult()
         let output = InitWizard.applyPenpotResult(result, to: iosConfigFileContents)
-        #expect(!output.contains("colors = new Common.Colors {"))
         #expect(!output.contains("icons = new Common.Icons {"))
         #expect(!output.contains("images = new Common.Images {"))
         #expect(!output.contains("typography = new Common.Typography {"))
+    }
+
+    @Test("Removes the Figma variables from the colors entry")
+    func removesFigmaVariables() {
+        let output = InitWizard.applyPenpotResult(makePenpotResult(), to: iosConfigFileContents)
+        for field in ["tokensFileId", "tokensCollectionName", "ModeName"] {
+            #expect(!output.contains(field))
+        }
     }
 
     @Test("Output has balanced braces")

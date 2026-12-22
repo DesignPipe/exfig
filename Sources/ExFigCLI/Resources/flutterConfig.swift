@@ -28,33 +28,6 @@ figma = new Figma.FigmaConfig {
 // [optional] Common export parameters
 common = new Common.CommonConfig {
   // [optional]
-  colors = new Common.Colors {
-    // [optional] RegExp pattern for color name validation before exporting.
-    // If a name contains "/" symbol it will be replaced by "_" before executing the RegExp.
-    nameValidateRegexp = "^([a-zA-Z_]+)$" // RegExp pattern for: background, background_primary, widget_primary_background
-    // [optional] RegExp pattern for replacing. Supports only $n
-    nameReplaceRegexp = "color_$1"
-    // [optional] Extract light and dark mode from the lightFileId using name suffix splitting
-    // suffixDarkMode = new Common.SuffixDarkMode { suffix = "_dark" }
-  }
-  // [optional] Use variablesColors instead of colors to export colors from Figma Variables. Cannot be used together with colors.
-  // variablesColors = new Common.VariablesColors {
-  //   // [required] Identifier of the file containing variables
-  //   tokensFileId = "shPilWnVdJfo10YF12345"
-  //   // [required] Variables collection name
-  //   tokensCollectionName = "Base collection"
-  //   // [required] Name of the column containing light color variables in the tokens table
-  //   lightModeName = "Light"
-  //   // [optional] Name of the column containing dark color variables in the tokens table
-  //   darkModeName = "Dark"
-  //   // [optional] Name of the column containing color variables in the primitive table. If a value is not specified, the default values will be taken
-  //   primitivesModeName = "Collection_1"
-  //   // [optional] RegExp pattern for color name validation before exporting.
-  //   nameValidateRegexp = "^([a-zA-Z_]+)$"
-  //   // [optional] RegExp pattern for replacing. Supports only $n
-  //   nameReplaceRegexp = "color_$1"
-  // }
-  // [optional]
   icons = new Common.Icons {
     // [optional] Name of the Figma's frame where icons components are located
     figmaFrameName = "Icons"
@@ -92,42 +65,67 @@ flutter = new Flutter.FlutterConfig {
   // templatesPath = "./Resources/Templates"
 
   // Parameters for exporting colors
-  colors = new Flutter.ColorsEntry {
-    // Output filename for colors Dart file
-    output = "colors.dart"
-    // Class name for colors
-    className = "AppColors"
+  colors = new Listing {
+    new Flutter.ColorsEntry {
+      // Identifier of the Figma file containing the color variables
+      tokensFileId = "shPilWnVdJfo10YF12345"
+      // Name of the variables collection
+      tokensCollectionName = "Base collection"
+      // Name of the column containing light color variables
+      lightModeName = "Light"
+      // [optional] Name of the column containing dark color variables
+      darkModeName = "Dark"
+      // [optional] Name of the column containing light high contrast color variables
+      // lightHCModeName = "Contrast Light"
+      // [optional] Name of the column containing dark high contrast color variables
+      // darkHCModeName = "Contrast Dark"
+      // [optional] Name of the column containing color variables in the primitives table. Without it, ExFig uses the default values.
+      // primitivesModeName = "Collection_1"
+      // [optional] RegExp pattern for color name validation before exporting.
+      // If a name contains "/" symbol it will be replaced by "_" before executing the RegExp.
+      // nameValidateRegexp = "^([a-zA-Z_]+)$"
+      // [optional] RegExp pattern for replacing. Supports only $n
+      // nameReplaceRegexp = "color_$1"
+      // Output filename for colors Dart file
+      output = "colors.dart"
+      // Class name for colors
+      className = "AppColors"
+    }
   }
 
   // Parameters for exporting icons
-  icons = new Flutter.IconsEntry {
-    // Output directory for SVG icon files
-    output = "assets/icons"
-    // Dart file output
-    dartFile = "icons.dart"
-    // Class name for icons
-    className = "AppIcons"
+  icons = new Listing {
+    new Flutter.IconsEntry {
+      // Output directory for SVG icon files
+      output = "assets/icons"
+      // Dart file output
+      dartFile = "icons.dart"
+      // Class name for icons
+      className = "AppIcons"
+    }
   }
 
   // Parameters for exporting images
-  images = new Flutter.ImagesEntry {
-    // Output directory for image files
-    output = "assets/images"
-    // Dart file output
-    dartFile = "images.dart"
-    // Class name for images
-    className = "AppImages"
-    // Image file format: svg, png, or webp
-    format = "png"
-    // [optional] An array of asset scales that should be downloaded. The valid values are 1, 2, 3. The default value is [1, 2, 3].
-    scales = new Listing { 1.0; 2.0; 3.0 }
-    // [optional] Format options for webp format only
-    // webpOptions = new Common.WebpOptions {
-    //   // Encoding type: lossy or lossless
-    //   encoding = "lossy"
-    //   // Encoding quality in percents. Only for lossy encoding.
-    //   quality = 90
-    // }
+  images = new Listing {
+    new Flutter.ImagesEntry {
+      // Output directory for image files
+      output = "assets/images"
+      // Dart file output
+      dartFile = "images.dart"
+      // Class name for images
+      className = "AppImages"
+      // Image file format: svg, png, or webp
+      format = "png"
+      // [optional] An array of asset scales that should be downloaded. The valid values are 1, 2, 3. The default value is [1, 2, 3].
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      // [optional] Format options for webp format only
+      // webpOptions = new Common.WebpOptions {
+      //   // Encoding type: lossy or lossless
+      //   encoding = "lossy"
+      //   // Encoding quality in percents. Only for lossy encoding.
+      //   quality = 90
+      // }
+    }
   }
 }
 

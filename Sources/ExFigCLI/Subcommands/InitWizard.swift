@@ -36,17 +36,7 @@ enum InitAssetType: String, CaseIterable, CustomStringConvertible, Equatable {
     }
 }
 
-// MARK: - Colors Source
-
-/// How colors are sourced from Figma.
-enum InitColorsSource: String, CaseIterable, CustomStringConvertible, Equatable {
-    case styles = "Color Styles (from file)"
-    case variables = "Figma Variables"
-
-    var description: String {
-        rawValue
-    }
-}
+// MARK: - Color Variables
 
 /// Configuration for colors sourced from Figma Variables.
 struct InitVariablesConfig {
@@ -136,9 +126,9 @@ enum InitWizard {
         )
         let darkFileId = darkFileIdRaw.map { extractFigmaFileId(from: $0) }
 
-        // Colors source (if colors selected)
+        // Color variables (if colors selected)
         let variablesConfig: InitVariablesConfig? = if selectedTypes.contains(.colors) {
-            promptColorsSource(lightFileId: lightFileId)
+            promptVariables(lightFileId: lightFileId)
         } else {
             nil
         }
@@ -282,15 +272,7 @@ enum InitWizard {
         )
     }
 
-    private static func promptColorsSource(lightFileId: String) -> InitVariablesConfig? {
-        let source: InitColorsSource = NooraUI.singleChoicePrompt(
-            question: "How are your colors defined in Figma?",
-            options: InitColorsSource.allCases,
-            description: "Variables is the modern approach; Styles is the classic one"
-        )
-
-        guard source == .variables else { return nil }
-
+    private static func promptVariables(lightFileId: String) -> InitVariablesConfig {
         let tokensFileIdInput = NooraUI.textPrompt(
             prompt: "Variables file ID or URL (default: same as light file):",
             description: "The Figma file containing your color variables. Press Enter to use the light file ID."
