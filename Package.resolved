@@ -1,5 +1,5 @@
 {
-  "originHash" : "766152273a1a3c2d340d1cf4d4f1f78412808d5c0df4977a83c517b60a6723fa",
+  "originHash" : "b976411efee2462c72cec1f31b7b22c97df23128969d2aa8510633e5dd81697e",
   "pins" : [
     {
       "identity" : "aexml",
@@ -168,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/DesignPipe/swift-figma-api.git",
       "state" : {
-        "revision" : "c266a84a0ed53de5ffd1701c8321ed9c10f34d4c",
-        "version" : "0.4.0"
+        "revision" : "4aa3b4fa889c4a2da85b7392e4c37d1f1a9928e3",
+        "version" : "0.4.1"
       }
     },
     {
@@ -213,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/DesignPipe/swift-penpot-api.git",
       "state" : {
-        "revision" : "3f0ed762b6130d32e96ae0624b2ad084756847b5",
-        "version" : "0.1.0"
+        "revision" : "bef9c1793cb5ba18eddb29453ce87ae35e4816d7",
+        "version" : "0.1.1"
       }
     },
     {
@@ -222,8 +222,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/alexey1312/swift-resvg.git",
       "state" : {
-        "revision" : "6707e4f94a05b4ea91e82cafa9b6c4ecb78a73bb",
-        "version" : "0.45.1-swift.15"
+        "revision" : "84752091050d3ae73a1fe1ded9736c8a13efdb39",
+        "version" : "0.51.0"
       }
     },
     {
@@ -240,8 +240,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/DesignPipe/swift-svgkit.git",
       "state" : {
-        "revision" : "d8b4e4239de469c74b91493fc56c0fc8ded19416",
-        "version" : "0.2.1"
+        "revision" : "c9959211fd55b4d0fbd9201df698e2848f211538",
+        "version" : "0.3.0"
       }
     },
     {
