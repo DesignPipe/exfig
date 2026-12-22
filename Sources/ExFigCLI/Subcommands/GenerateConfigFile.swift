@@ -66,8 +66,8 @@ extension ExFigCommand {
                 throw ValidationError("Missing required option: --platform. Use -p ios|android|flutter|web.")
             }
 
-            // Substitute local schema paths with published package URIs
-            let fileContents = Self.substitutePackageURI(in: rawContents)
+            // Substitute local schema paths with exfig: URIs
+            let fileContents = Self.substituteSchemaPaths(in: rawContents)
 
             // Write new config file
             try writeConfigFile(
@@ -78,13 +78,9 @@ extension ExFigCommand {
             )
         }
 
-        /// Replace `.exfig/schemas/` paths with published `package://` URIs using current CLI version.
-        static func substitutePackageURI(in template: String) -> String {
-            let version = ExFigCommand.version // e.g. "v2.8.1"
-            let semver = version.hasPrefix("v") ? String(version.dropFirst()) : version
-            let packagePrefix =
-                "package://github.com/DesignPipe/exfig/releases/download/\(version)/exfig@\(semver)#/"
-            return template.replacingOccurrences(of: ".exfig/schemas/", with: packagePrefix)
+        /// Replace `.exfig/schemas/` paths with `exfig:/` URIs, which the running ExFig serves.
+        static func substituteSchemaPaths(in template: String) -> String {
+            template.replacingOccurrences(of: ".exfig/schemas/", with: "exfig:/")
         }
 
         /// Return the full PKL template for a given platform.

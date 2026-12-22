@@ -5,29 +5,61 @@ defined in an `exfig.pkl` file that is validated against typed schemas at evalua
 
 ## Setting Up Schemas
 
-ExFig ships with PKL schema files that provide type checking, autocompletion, and documentation for your config. Extract
-them into your project:
-
-```bash
-exfig schemas
-```
-
-This creates a `.exfig/schemas/` directory with all schema files (`ExFig.pkl`, `Figma.pkl`, `Common.pkl`, `iOS.pkl`,
-`Android.pkl`, `Flutter.pkl`, `Web.pkl`). Your config file references these schemas via `amends` and `import`
-statements.
-
-Alternatively, you can reference schemas directly via the published PKL package URI (no local extraction needed):
+PKL schemas give your config type checks and documentation.
+Each ExFig binary contains its own schemas and serves them under the `exfig:` scheme:
 
 ```pkl
-amends "package://github.com/DesignPipe/exfig/releases/download/v2.0.0/exfig@2.0.0#/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-import "package://github.com/DesignPipe/exfig/releases/download/v2.0.0/exfig@2.0.0#/iOS.pkl"
-import "package://github.com/DesignPipe/exfig/releases/download/v2.0.0/exfig@2.0.0#/Figma.pkl"
-import "package://github.com/DesignPipe/exfig/releases/download/v2.0.0/exfig@2.0.0#/Common.pkl"
+import "exfig:/iOS.pkl"
+import "exfig:/Figma.pkl"
+import "exfig:/Common.pkl"
 ```
 
-Replace `2.0.0` with your ExFig version. Using local schemas (`exfig schemas`) is recommended for faster evaluation
-and offline support.
+The config contains no ExFig version and needs no download.
+When you update ExFig, you also update the schemas.
+The `exfig:` scheme needs an ExFig version later than 3.7.1.
+
+### Other Schema Sources
+
+| Source             | Use it when                                                                   |
+| ------------------ | ----------------------------------------------------------------------------- |
+| `exfig:/ExFig.pkl` | ExFig evaluates the config. This is the default of `exfig init`.              |
+| `package://…`      | The schema version must not change when you update ExFig.                     |
+| `.exfig/schemas/`  | Your editor needs the schemas for completion. pkl-lsp does not read `exfig:`. |
+
+A `package://` URI contains the ExFig version two times:
+
+```pkl
+amends "package://github.com/DesignPipe/exfig/releases/download/v3.7.1/exfig@3.7.1#/ExFig.pkl"
+```
+
+`exfig schemas` extracts the schema files to `.exfig/schemas/`.
+Run `exfig schemas --force` after each ExFig update.
+
+### `exfig:` and the `pkl` CLI
+
+ExFig reads `exfig:` URIs without more configuration.
+The `pkl` CLI reads them through `exfig read`:
+
+```bash
+pkl eval --external-module-reader 'exfig=exfig read' exfig.pkl
+```
+
+To omit the option, register the reader in a `PklProject` file next to `exfig.pkl`:
+
+```pkl
+amends "pkl:Project"
+
+evaluatorSettings {
+  externalModuleReaders {
+    ["exfig"] {
+      executable = "exfig"
+      arguments { "read" }
+    }
+  }
+}
+```
 
 ## Quick Start
 
@@ -96,11 +128,11 @@ Every `exfig.pkl` file starts with an `amends` declaration pointing to the root 
 platform modules you need:
 
 ```pkl
-amends ".exfig/schemas/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-import ".exfig/schemas/Figma.pkl"
-import ".exfig/schemas/Common.pkl"
-import ".exfig/schemas/iOS.pkl"
+import "exfig:/Figma.pkl"
+import "exfig:/Common.pkl"
+import "exfig:/iOS.pkl"
 ```
 
 The root schema (`ExFig.pkl`) defines these top-level properties:
@@ -340,7 +372,7 @@ Set `rtlProperty = null` to disable variant-based detection and use only descrip
 The `ios` section configures export for Xcode projects using `.xcassets` and Swift code generation.
 
 ```pkl
-import ".exfig/schemas/iOS.pkl"
+import "exfig:/iOS.pkl"
 
 ios = new iOS.iOSConfig {
   xcodeprojPath = "./Example.xcodeproj"
@@ -540,7 +572,7 @@ typography = new iOS.Typography {
 The `android` section configures export for Android projects with XML resources and Jetpack Compose code generation.
 
 ```pkl
-import ".exfig/schemas/Android.pkl"
+import "exfig:/Android.pkl"
 
 android = new Android.AndroidConfig {
   mainRes = "./main/res"
@@ -718,7 +750,7 @@ typography = new Android.Typography {
 The `flutter` section configures export for Flutter projects with Dart code and asset generation.
 
 ```pkl
-import ".exfig/schemas/Flutter.pkl"
+import "exfig:/Flutter.pkl"
 
 flutter = new Flutter.FlutterConfig {
   output = "./lib/generated"
@@ -816,7 +848,7 @@ The `web` section configures export for Web/React projects with CSS variables, T
 components.
 
 ```pkl
-import ".exfig/schemas/Web.pkl"
+import "exfig:/Web.pkl"
 
 web = new Web.WebConfig {
   output = "./src/tokens"
@@ -1015,10 +1047,10 @@ configs extend it.
 **base.pkl** -- shared across teams:
 
 ```pkl
-amends ".exfig/schemas/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-import ".exfig/schemas/Figma.pkl"
-import ".exfig/schemas/Common.pkl"
+import "exfig:/Figma.pkl"
+import "exfig:/Common.pkl"
 
 figma = new Figma.FigmaConfig {
   lightFileId = "design-system-light"
@@ -1049,7 +1081,7 @@ common = new Common.CommonConfig {
 ```pkl
 amends "base.pkl"
 
-import ".exfig/schemas/iOS.pkl"
+import "exfig:/iOS.pkl"
 
 ios = new iOS.iOSConfig {
   xcodeprojPath = "MyApp.xcodeproj"

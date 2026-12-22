@@ -54,10 +54,13 @@ Entry bridge methods also use `resolvedFileId` (`penpotSource?.fileId ?? figmaFi
 
 ## Generated PKL Config URIs
 
-Templates in `*Config.swift` use `.exfig/schemas/` as placeholder paths. `GenerateConfigFile.substitutePackageURI()`
-replaces them with `package://github.com/DesignPipe/exfig/releases/download/v{VERSION}/exfig@{VERSION}#/` at generation
-time. Version comes from `ExFigCommand.version`. `exfig init` does NOT extract local schemas — config references the
-published PKL package directly.
+Templates in `*Config.swift` use `.exfig/schemas/` as placeholder paths.
+`GenerateConfigFile.substituteSchemaPaths()` replaces them with `exfig:/` URIs at generation time.
+`exfig init` does NOT extract local schemas, and the config contains no ExFig version.
+
+`BundledSchemas.moduleReader` serves `exfig:/<file>` from the `Schemas` resource directory.
+It serves only the files in `SchemaExtractor.schemaFiles`, so add each new schema file to that list.
+In `ExFigCLI`, call `PKLEvaluator.evaluate(configPath:)`: this overload registers the reader.
 
 ## PKL Consumer Config DRY Patterns
 

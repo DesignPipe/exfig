@@ -88,12 +88,25 @@ final class ExtractSchemasTests: XCTestCase {
         }
     }
 
+    func testExtractedSchemasImportOnlyExtractedFiles() throws {
+        let outputURL = tempDirectory.appendingPathComponent("schemas")
+        let extracted = try SchemaExtractor.extract(to: outputURL.path)
+
+        for fileName in extracted where fileName.hasSuffix(".pkl") {
+            let source = try String(contentsOf: outputURL.appendingPathComponent(fileName), encoding: .utf8)
+            for match in source.matches(of: #/(?m)^import "([^":]+\.pkl)"/#) {
+                XCTAssertTrue(extracted.contains(String(match.1)), "\(fileName) imports \(match.1), which is missing")
+            }
+        }
+    }
+
     func testSchemaFilesListIncludesExpectedFiles() {
         // Verify the schema files list contains the expected PKL schemas
         let expected = [
             "ExFig.pkl",
             "Figma.pkl",
             "Common.pkl",
+            "Batch.pkl",
             "iOS.pkl",
             "Android.pkl",
             "Flutter.pkl",

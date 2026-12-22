@@ -162,32 +162,23 @@ struct FetchWizardTests {
 // MARK: - GenerateConfigFile Tests
 
 struct GenerateConfigFileTests {
-    @Test("substitutePackageURI replaces .exfig/schemas/ paths")
-    func substitutePackageURI() {
+    @Test("substituteSchemaPaths replaces .exfig/schemas/ paths with exfig: URIs")
+    func substituteSchemaPaths() {
         let template = """
         amends ".exfig/schemas/ExFig.pkl"
         import ".exfig/schemas/iOS.pkl"
         """
-        let result = ExFigCommand.GenerateConfigFile.substitutePackageURI(in: template)
-        #expect(result.contains("package://github.com/DesignPipe/exfig/"))
-        #expect(!result.contains(".exfig/schemas/"))
+        let result = ExFigCommand.GenerateConfigFile.substituteSchemaPaths(in: template)
+        #expect(result == """
+        amends "exfig:/ExFig.pkl"
+        import "exfig:/iOS.pkl"
+        """)
     }
 
-    @Test("substitutePackageURI strips v prefix for semver")
-    func substitutePackageURIVersionFormat() {
-        let template = "amends \".exfig/schemas/ExFig.pkl\""
-        let result = ExFigCommand.GenerateConfigFile.substitutePackageURI(in: template)
-        // Should contain both v-prefixed version and bare semver
-        // e.g. /download/v2.8.1/exfig@2.8.1#/
-        let version = ExFigCommand.version
-        let semver = version.hasPrefix("v") ? String(version.dropFirst()) : version
-        #expect(result.contains("exfig@\(semver)#/"))
-    }
-
-    @Test("substitutePackageURI preserves non-schema content")
-    func substitutePackageURIPreservesContent() {
+    @Test("substituteSchemaPaths preserves non-schema content")
+    func substituteSchemaPathsPreservesContent() {
         let template = "// This is a comment\nsome other content"
-        let result = ExFigCommand.GenerateConfigFile.substitutePackageURI(in: template)
+        let result = ExFigCommand.GenerateConfigFile.substituteSchemaPaths(in: template)
         #expect(result == template)
     }
 }

@@ -89,14 +89,14 @@ struct ExFigOptions: ParsableArguments {
               exfig init -p ios
 
             Or create exfig.pkl manually:
-              amends ".exfig/schemas/ExFig.pkl"
+              amends "exfig:/ExFig.pkl"
 
               ios {
                 xcodeprojPath = "MyApp.xcodeproj"
                 ...
               }
 
-            Run 'exfig schemas' to extract PKL schemas to .exfig/schemas/
+            The exfig: schemas are part of ExFig, so the config needs no ExFig version.
             """
         )
     }
@@ -124,7 +124,7 @@ struct ExFigOptions: ParsableArguments {
         guard waitResult == .success else {
             throw ExFigError.custom(
                 errorString: "PKL evaluation timed out after 30 seconds for '\(path)'. "
-                    + "Verify your config is valid: pkl eval \(path)"
+                    + "Verify your config is valid: pkl eval --external-module-reader 'exfig=exfig read' \(path)"
             )
         }
 

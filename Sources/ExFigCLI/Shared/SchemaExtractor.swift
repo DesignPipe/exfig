@@ -6,7 +6,7 @@ import Foundation
 /// that enable `pkl eval` without a published PKL package.
 enum SchemaExtractor {
     static let schemaFiles = [
-        "ExFig.pkl", "Figma.pkl", "Common.pkl",
+        "ExFig.pkl", "Figma.pkl", "Common.pkl", "Batch.pkl",
         "iOS.pkl", "Android.pkl", "Flutter.pkl", "Web.pkl", "Lint.pkl",
         "PklProject",
     ]
@@ -36,9 +36,7 @@ enum SchemaExtractor {
         try fileManager.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
         // Find bundled schemas
-        guard let schemasURL = Bundle.module.url(forResource: "Schemas", withExtension: nil) else {
-            throw ExFigError.custom(errorString: "PKL schemas not found in application bundle")
-        }
+        let schemasURL = try BundledSchemas.directory()
 
         var extracted: [String] = []
 

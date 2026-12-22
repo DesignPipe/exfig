@@ -110,6 +110,7 @@ extension ExFigCommand {
             ExportTypography.self,
             GenerateConfigFile.self,
             ExtractSchemas.self,
+            ReadSchemas.self,
             FetchImages.self,
             Download.self,
             Tokens.self,
@@ -154,7 +155,8 @@ extension ExFigCommand {
             // Schemas exist but no version file — extracted by an older version
             ui.warning(
                 "Local schemas in .exfig/schemas/ have no version info. "
-                    + "Run `exfig schemas --force` to update, or remove the directory if using package:// imports."
+                    + "Run `exfig schemas --force` to update, "
+                    + "or remove the directory if using exfig: or package:// imports."
             )
         }
     }

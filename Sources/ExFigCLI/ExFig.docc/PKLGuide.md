@@ -43,10 +43,10 @@ pkl --version
 Create `exfig.pkl` in your project root:
 
 ```pkl showLineNumbers
-amends "package://github.com/DesignPipe/exfig@2.0.0#/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-import "package://github.com/DesignPipe/exfig@2.0.0#/Common.pkl"
-import "package://github.com/DesignPipe/exfig@2.0.0#/iOS.pkl"
+import "exfig:/Common.pkl"
+import "exfig:/iOS.pkl"
 
 common = new Common.CommonConfig {
   variablesColors = new Common.VariablesColors {
@@ -79,6 +79,16 @@ Run ExFig:
 exfig colors -i exfig.pkl
 ```
 
+The `exfig:` URIs name the schemas in the ExFig that evaluates the config.
+The config contains no ExFig version, and an ExFig update also updates the schemas.
+The `exfig:` scheme needs an ExFig version later than 3.7.1.
+
+To keep one schema version, use the package URI of a release:
+
+```pkl
+amends "package://github.com/DesignPipe/exfig/releases/download/v3.7.1/exfig@3.7.1#/ExFig.pkl"
+```
+
 ## Configuration Inheritance
 
 PKL's `amends` keyword enables configuration inheritance. Create a base config that can be shared across projects:
@@ -86,10 +96,10 @@ PKL's `amends` keyword enables configuration inheritance. Create a base config t
 ### Base Configuration (base.pkl)
 
 ```pkl showLineNumbers
-amends "package://github.com/DesignPipe/exfig@2.0.0#/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-import "package://github.com/DesignPipe/exfig@2.0.0#/Common.pkl"
-import "package://github.com/DesignPipe/exfig@2.0.0#/Figma.pkl"
+import "exfig:/Common.pkl"
+import "exfig:/Figma.pkl"
 
 figma = new Figma.FigmaConfig {
   lightFileId = "YOUR_DESIGN_SYSTEM_FILE"
@@ -123,7 +133,7 @@ common = new Common.CommonConfig {
 ```pkl showLineNumbers
 amends "base.pkl"
 
-import "package://github.com/DesignPipe/exfig@2.0.0#/iOS.pkl"
+import "exfig:/iOS.pkl"
 
 ios = new iOS.iOSConfig {
   xcodeprojPath = "ProjectA.xcodeproj"
@@ -559,6 +569,9 @@ pkl eval --format json exfig.pkl | jq .
 
 ## IDE Support
 
+pkl-lsp does not read `exfig:` URIs.
+For completion in the editor, run `exfig schemas` and use `.exfig/schemas/ExFig.pkl`, or use a `package://` URI.
+
 ### VS Code
 
 Install the [PKL extension](https://marketplace.visualstudio.com/items?itemName=apple.pkl-vscode) for:
@@ -599,14 +612,20 @@ mise use pkl
 
 ### "Cannot find module"
 
-Ensure the package URL is correct and accessible:
+Make sure that the schema URI is correct:
 
 ```pkl
 // Correct
-amends "package://github.com/DesignPipe/exfig@2.0.0#/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-// Wrong (missing package://)
-amends "github.com/DesignPipe/exfig@2.0.0#/ExFig.pkl"
+// Wrong (no slash after the scheme)
+amends "exfig:ExFig.pkl"
+```
+
+If the `pkl` CLI shows this error for an `exfig:` URI, start it with the ExFig reader:
+
+```bash
+pkl eval --external-module-reader 'exfig=exfig read' exfig.pkl
 ```
 
 ### Type errors

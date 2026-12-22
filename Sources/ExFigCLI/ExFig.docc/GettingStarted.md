@@ -142,10 +142,10 @@ https://www.figma.com/file/ABC123xyz/My-Design-System
 Edit the generated `exfig.pkl`:
 
 ```pkl
-amends ".exfig/schemas/ExFig.pkl"
+amends "exfig:/ExFig.pkl"
 
-import ".exfig/schemas/Figma.pkl"
-import ".exfig/schemas/iOS.pkl"
+import "exfig:/Figma.pkl"
+import "exfig:/iOS.pkl"
 
 figma = new Figma.FigmaConfig {
   lightFileId = "YOUR_FILE_ID_HERE"

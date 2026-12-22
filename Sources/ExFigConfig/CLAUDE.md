@@ -31,7 +31,7 @@ PKL schemas (Sources/ExFigCLI/Resources/Schemas/*.pkl)
     ↓ pkl run @pkl.swift/gen.pkl
 Generated/*.pkl.swift (ExFig, Common, Figma, iOS, Android, Flutter, Web)
     ↓ PklSwift evaluator
-PKLEvaluator.evaluate(configPath:) → ExFig.ModuleImpl
+PKLEvaluator.evaluate(configPath:schemas:) → ExFig.ModuleImpl
     ↓ bridging extensions
 ExFigCore domain types (NameStyle, ColorsSourceInput, etc.)
 ```
@@ -50,7 +50,8 @@ ExFigCore domain types (NameStyle, ColorsSourceInput, etc.)
 
 | Symbol                                                  | Purpose                                                                                                                                    |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `PKLEvaluator.evaluate(configPath:)`                    | Async evaluation of .pkl → `ExFig.ModuleImpl`                                                                                              |
+| `PKLEvaluator.evaluate(configPath:schemas:)`            | Async evaluation of .pkl → `ExFig.ModuleImpl`                                                                                              |
+| `SchemaModuleReader`                                    | Serves `exfig:/` modules to the evaluator and, with `serve()`, to the `pkl` CLI                                                            |
 | `PKLError.configNotFound` / `.evaluationDidNotComplete` | Error cases                                                                                                                                |
 | `Common.NameStyle.coreNameStyle`                        | Bridge to `ExFigCore.NameStyle` via rawValue match                                                                                         |
 | `Common.SourceKind.coreSourceKind`                      | Bridge to `ExFigCore.DesignSourceKind` via explicit switch (NOT rawValue — kebab vs camelCase mismatch)                                    |
