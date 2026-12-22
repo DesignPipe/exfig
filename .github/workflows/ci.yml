@@ -18,7 +18,7 @@ env:
 jobs:
   lint:
     name: Lint
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,22 +40,15 @@ jobs:
 
   build-macos:
     name: Build & Test (macOS)
-    runs-on: macos-15
+    runs-on: xcode-27
     needs: lint
     env:
-      DEVELOPER_DIR: "/Applications/Xcode_26.2.app/Contents/Developer"
+      DEVELOPER_DIR: "/Applications/Xcode_27.3.app/Contents/Developer"
 
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: true
-
-      - name: Install Swift 6.4.4 toolchain
-        run: |
-          curl -fLo swift-6.4.4.pkg "https://download.swift.org/swift-6.4.4-release/xcode/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-osx.pkg"
-          sudo installer -pkg swift-6.4.4.pkg -target /
-          TOOLCHAINS=$(plutil -extract CFBundleIdentifier raw /Library/Developer/Toolchains/swift-6.4.4-RELEASE.xctoolchain/Info.plist)
-          echo "TOOLCHAINS=$TOOLCHAINS" >> "$GITHUB_ENV"
 
       - name: Cache SPM dependencies
         uses: actions/cache@v6

@@ -72,14 +72,14 @@ and Flutter projects.
 
 | Aspect          | Details                                                                                            |
 | --------------- | -------------------------------------------------------------------------------------------------- |
-| Language        | Swift 6.4 (tools-version 6.3), macOS 14.0+                                                         |
+| Language        | Swift 6.4 (tools-version 6.3), macOS 15.0+                                                         |
 | Package Manager | Swift Package Manager                                                                              |
 | CLI Framework   | swift-argument-parser                                                                              |
 | Config Format   | PKL (Programmable, Scalable, Safe)                                                                 |
 | Templates       | Jinja2 (swift-jinja)                                                                               |
 | Required Env    | `FIGMA_PERSONAL_TOKEN`                                                                             |
 | Tooling         | mise (`./bin/mise` self-contained), swiftly (Swift toolchain management via `.swift-version`)      |
-| Platforms       | macOS 14+ (primary), Linux/Ubuntu 22.04, Windows (Swift 6.3) - see `.claude/rules/linux-compat.md` |
+| Platforms       | macOS 15+ (primary), Linux/Ubuntu 22.04, Windows (Swift 6.3) - see `.claude/rules/linux-compat.md` |
 
 ## Architecture
 

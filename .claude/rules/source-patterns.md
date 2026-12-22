@@ -84,11 +84,16 @@ MCP `swift-sdk` depends on `swift-nio` which doesn't compile on Windows. All MCP
 in `#if canImport(MCP)` and the dependency is conditionally included via `#if !os(Windows)` in Package.swift.
 `ExFigCommand.allSubcommands` computed property (not array literal) handles conditional `MCPServe` registration.
 
-## MCP SDK Version (0.12.0+)
+## MCP SDK Version (1.0+)
 
-MCP SDK 0.12.0 changed Content enum: `.text` case now has `(text:, annotations:, _meta:)`.
-Both `.text(_:metadata:)` and `.text(text:metadata:)` factories are deprecated but functional.
-`GetPrompt.Parameters.arguments` changed from `[String: Value]?` to `[String: String]?`.
+MCP SDK 1.0 needs macOS 15, so ExFig needs macOS 15 too.
+The API differs from 0.12:
+
+- Handlers: `server.setHandler(for: CallTool.self) { params, context in ... }` replaces `withMethodHandler`.
+- Text content: `.text("...")`. The value has no label, and `annotations` and `meta` have defaults.
+- `Prompt.Argument` uses `isRequired:`, and `GetPrompt.Result` takes `messages:` before `description:`.
+
+See the [migration guide](https://github.com/modelcontextprotocol/swift-sdk/blob/1.0.0/docs/migration.md).
 
 ## Build Environment (Swift 6.4 via swiftly)
 

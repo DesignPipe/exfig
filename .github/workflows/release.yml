@@ -18,7 +18,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-15
+          - os: xcode-27
             platform: macos
             build-path: apple/Products/Release
             archive-name: exfig-macos
@@ -55,13 +55,9 @@ jobs:
           swift-version: swift-6.4.4-release
           swift-build: 6.4.4-RELEASE
 
-      - name: Install Swift 6.4.4 toolchain (macOS)
+      - name: Select Xcode 27.3 (macOS)
         if: matrix.platform == 'macos'
-        run: |
-          curl -fLo swift-6.4.4.pkg "https://download.swift.org/swift-6.4.4-release/xcode/swift-6.4.4-RELEASE/swift-6.4.4-RELEASE-osx.pkg"
-          sudo installer -pkg swift-6.4.4.pkg -target /
-          TOOLCHAINS=$(plutil -extract CFBundleIdentifier raw /Library/Developer/Toolchains/swift-6.4.4-RELEASE.xctoolchain/Info.plist)
-          echo "TOOLCHAINS=$TOOLCHAINS" >> "$GITHUB_ENV"
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_27.3.app/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Install system dependencies (Linux)
         if: matrix.platform == 'linux-x64'
