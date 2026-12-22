@@ -269,7 +269,7 @@ transformation logic into `*WizardTransform.swift` as `extension`. SwiftLint enf
 
 - **Remove section** — brace-counting (`removeSection`), strips preceding comments
 - **Substitute value** — simple `replacingOccurrences` for file IDs, frame names
-- **Uncomment block** — strip `//` prefix, substitute values (variablesColors, figmaPageName)
+- **Uncomment block** — strip `//` prefix, substitute values (figmaPageName)
 - **Insert block** (Penpot) — `applyPenpotResult` removes figma section, inserts `penpotSource` blocks into platform entries
 
 ### Penpot Fetch Path

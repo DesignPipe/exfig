@@ -11,13 +11,13 @@ extension Figma {
         public init() {}
     }
 
-    /// Figma file configuration for legacy Styles API.
-    /// Required for icons, images, typography, or legacy Styles API colors.
-    /// Optional when using only Variables API for colors.
+    /// Figma file configuration.
+    /// Required for icons, images, and typography, and for color styles in `exfig download`.
+    /// Optional when the config exports only colors.
     public struct FigmaConfig: PklRegisteredType, Decodable, Hashable, Sendable {
         public static let registeredIdentifier: String = "Figma#FigmaConfig"
 
-        /// Figma file ID for light mode colors, icons, images, and typography.
+        /// Figma file ID for light mode icons, images, typography, and color styles.
         public var lightFileId: String?
 
         /// Figma file ID for dark mode.

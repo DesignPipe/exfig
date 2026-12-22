@@ -105,7 +105,7 @@ figma = new Figma.FigmaConfig {
   rateLimit = 25            // was --rate-limit 25
   maxRetries = 6            // was --max-retries 6
   concurrentDownloads = 50  // was --concurrent-downloads 50
-  timeout = 60              // was --timeout 60
+  timeout = 60.0              // was --timeout 60
 }
 
 batch = new Batch.BatchConfig {

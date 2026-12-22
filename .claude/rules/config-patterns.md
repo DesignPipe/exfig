@@ -94,7 +94,9 @@ ios {
 }
 ```
 
-When entries omit source fields, they fall back to `common.variablesColors`.
+The export does not fall back to `common.variablesColors`:
+an entry without a source throws `ColorsConfigError`.
+Only the `exfig download` commands and the MCP server read `common.variablesColors` and `common.colors`.
 
 ## Figma codeSyntax Sync
 

@@ -22,7 +22,7 @@ ExFig v2 uses PKL configuration instead of YAML. To migrate:
 
 | figma-export                       | ExFig               | Notes                             |
 | ---------------------------------- | ------------------- | --------------------------------- |
-| `figma-export colors`              | `exfig colors`      | Same functionality                |
+| `figma-export colors`              | `exfig colors`      | Figma Variables only, no styles   |
 | `figma-export icons`               | `exfig icons`       | Same functionality                |
 | `figma-export images`              | `exfig images`      | Same functionality                |
 | `figma-export typography`          | `exfig typography`  | Same functionality                |
@@ -67,7 +67,11 @@ flutter = new Flutter.FlutterConfig {
 
   colors = new Listing {
     new Flutter.ColorsEntry {
-      colorDart = "colors.dart"
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      output = "colors.dart"
       className = "AppColors"
     }
   }
@@ -86,7 +90,7 @@ flutter = new Flutter.FlutterConfig {
       dartFile = "images.dart"
       className = "AppImages"
       format = "png"
-      scales = new Listing { 1; 2; 3 }
+      scales = new Listing { 1.0; 2.0; 3.0 }
     }
   }
 }
@@ -102,6 +106,10 @@ web = new Web.WebConfig {
 
   colors = new Listing {
     new Web.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
       cssFileName = "theme.css"
       tsFileName = "variables.ts"
       jsonFileName = "tokens.json"

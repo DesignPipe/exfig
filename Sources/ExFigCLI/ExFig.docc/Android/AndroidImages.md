@@ -24,20 +24,22 @@ import ".exfig/schemas/Android.pkl"
 android = new Android.AndroidConfig {
   mainRes = "./app/src/main/res"
 
-  images = new Android.ImagesEntry {
-    // Output directory (relative to mainRes)
-    output = "exfig-images"
+  images = new Listing {
+    new Android.ImagesEntry {
+      // Output directory (relative to mainRes)
+      output = "exfig-images"
 
-    // Image format: png or webp
-    format = "webp"
+      // Image format: png or webp
+      format = "webp"
 
-    // Density scales (default: [1, 1.5, 2, 3, 4])
-    scales = new Listing { 1; 1.5; 2; 3; 4 }
+      // Density scales (default: [1, 1.5, 2, 3, 4])
+      scales = new Listing { 1.0; 1.5; 2.0; 3.0; 4.0 }
 
-    // WebP options (for webp format only)
-    webpOptions = new Common.WebpOptions {
-      encoding = "lossy"
-      quality = 90
+      // WebP options (for webp format only)
+      webpOptions = new Common.WebpOptions {
+        encoding = "lossy"
+        quality = 90
+      }
     }
   }
 }
@@ -114,8 +116,10 @@ Configure scales:
 
 ```pkl
 android = new Android.AndroidConfig {
-  images = new Android.ImagesEntry {
-    scales = new Listing { 2; 3; 4 }  // Skip mdpi and hdpi
+  images = new Listing {
+    new Android.ImagesEntry {
+      scales = new Listing { 2.0; 3.0; 4.0 }  // Skip mdpi and hdpi
+    }
   }
 }
 ```
@@ -164,11 +168,13 @@ fun MyScreen() {
 
 ```pkl
 android = new Android.AndroidConfig {
-  images = new Android.ImagesEntry {
-    format = "webp"
-    webpOptions = new Common.WebpOptions {
-      encoding = "lossy"
-      quality = 90
+  images = new Listing {
+    new Android.ImagesEntry {
+      format = "webp"
+      webpOptions = new Common.WebpOptions {
+        encoding = "lossy"
+        quality = 90
+      }
     }
   }
 }
@@ -189,8 +195,10 @@ android = new Android.AndroidConfig {
 
 ```pkl
 android = new Android.AndroidConfig {
-  images = new Android.ImagesEntry {
-    format = "png"
+  images = new Listing {
+    new Android.ImagesEntry {
+      format = "png"
+    }
   }
 }
 ```

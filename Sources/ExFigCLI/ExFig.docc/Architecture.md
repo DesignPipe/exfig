@@ -259,7 +259,7 @@ public struct NewPlatformPlugin: PlatformPlugin {
 ```swift
 // Config/NewPlatformColorsEntry.swift
 public struct NewPlatformColorsEntry: Codable, Sendable {
-    // Source fields (can use common.variablesColors)
+    // Source fields
     public let tokensFileId: String?
     public let tokensCollectionName: String?
     public let lightModeName: String?

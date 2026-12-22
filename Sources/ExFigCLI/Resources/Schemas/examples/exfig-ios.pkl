@@ -4,15 +4,6 @@ amends "../ExFig.pkl"
 import "../Common.pkl"
 import "../iOS.pkl"
 
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
-    tokensFileId = "abc123"
-    tokensCollectionName = "Design Tokens"
-    lightModeName = "Light"
-    darkModeName = "Dark"
-  }
-}
-
 ios = new iOS.iOSConfig {
   xcodeprojPath = "MyApp.xcodeproj"
   target = "MyApp"
@@ -21,6 +12,10 @@ ios = new iOS.iOSConfig {
 
   colors = new Listing {
     new iOS.ColorsEntry {
+      tokensFileId = "abc123"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
       useColorAssets = true
       assetsFolder = "Colors"
       nameStyle = "camelCase"

@@ -51,7 +51,7 @@ extension iOS {
     }
 
     /// iOS colors entry configuration.
-    /// Can include inline source or use common.variablesColors.
+    /// Each entry has its own color source.
     public struct ColorsEntry: Common.VariablesSource {
         public static let registeredIdentifier: String = "iOS#ColorsEntry"
 

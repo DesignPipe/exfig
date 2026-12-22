@@ -93,7 +93,8 @@ extension Common {
 
     /// Figma Variables source configuration.
     /// Used for colors that come from Figma Variables API.
-    /// All fields are optional to support legacy format where source comes from common.variablesColors.
+    /// The colors export requires `tokensFileId`, `tokensCollectionName` and `lightModeName`,
+    /// or `penpotSource`, or `tokensFile`.
     public struct VariablesSourceImpl: VariablesSource {
         public static let registeredIdentifier: String = "Common#VariablesSource"
 
@@ -512,7 +513,8 @@ extension Common {
     }
 
     /// Common Figma Variables colors source (required fields version).
-    /// Used when all platforms share the same color source via common.variablesColors.
+    /// The `exfig download` commands and the MCP server use this source.
+    /// The colors export does not use it: each colors entry has its own source.
     public struct VariablesColors: NameProcessing {
         public static let registeredIdentifier: String = "Common#VariablesColors"
 
@@ -576,8 +578,8 @@ extension Common {
         /// Common colors settings.
         public var colors: Colors?
 
-        /// Shared Figma Variables source for colors.
-        /// Used when all platforms use the same color source.
+        /// Figma Variables source for the `exfig download` commands and the MCP server.
+        /// The colors export does not use it: each colors entry has its own source.
         public var variablesColors: VariablesColors?
 
         /// Common icons settings.

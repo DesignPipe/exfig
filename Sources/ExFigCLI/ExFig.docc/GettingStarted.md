@@ -153,7 +153,19 @@ figma = new Figma.FigmaConfig {
 
 ios = new iOS.iOSConfig {
   xcodeprojPath = "./MyApp.xcodeproj"
+  target = "MyApp"
   xcassetsPath = "./Resources/Assets.xcassets"
+
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+    }
+  }
   // ... other iOS settings
 }
 ```

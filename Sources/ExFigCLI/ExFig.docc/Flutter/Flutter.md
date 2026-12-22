@@ -44,23 +44,33 @@ figma = new Figma.FigmaConfig {
 flutter = new Flutter.FlutterConfig {
   output = "lib/generated"
 
-  colors = new Flutter.ColorsEntry {
-    output = "colors.dart"
-    className = "AppColors"
+  colors = new Listing {
+    new Flutter.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      output = "colors.dart"
+      className = "AppColors"
+    }
   }
 
-  icons = new Flutter.IconsEntry {
-    output = "assets/icons"
-    dartFile = "icons.dart"
-    className = "AppIcons"
+  icons = new Listing {
+    new Flutter.IconsEntry {
+      output = "assets/icons"
+      dartFile = "icons.dart"
+      className = "AppIcons"
+    }
   }
 
-  images = new Flutter.ImagesEntry {
-    output = "assets/images"
-    dartFile = "images.dart"
-    className = "AppImages"
-    format = "png"
-    scales = new Listing { 1; 2; 3 }
+  images = new Listing {
+    new Flutter.ImagesEntry {
+      output = "assets/images"
+      dartFile = "images.dart"
+      className = "AppImages"
+      format = "png"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+    }
   }
 }
 ```
@@ -275,9 +285,11 @@ When using `format = "webp"` with `encoding = "lossy"`, you must specify a quali
 
 ```pkl
 flutter = new Flutter.FlutterConfig {
-  images = new Flutter.ImagesEntry {
-    format = "webp"
-    // webpOptions configured via Common.WebpOptions
+  images = new Listing {
+    new Flutter.ImagesEntry {
+      format = "webp"
+      // webpOptions configured via Common.WebpOptions
+    }
   }
 }
 ```

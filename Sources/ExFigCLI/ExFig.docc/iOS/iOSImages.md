@@ -29,19 +29,21 @@ ios = new iOS.iOSConfig {
   target = "MyApp"
   xcassetsPath = "./Resources/Assets.xcassets"
 
-  images = new iOS.ImagesEntry {
-    // Folder name in Assets.xcassets
-    assetsFolder = "Illustrations"
+  images = new Listing {
+    new iOS.ImagesEntry {
+      // Folder name in Assets.xcassets
+      assetsFolder = "Illustrations"
 
-    // Naming style: camelCase, snake_case, PascalCase, kebab-case, SCREAMING_SNAKE_CASE
-    nameStyle = "camelCase"
+      // Naming style: camelCase, snake_case, PascalCase, kebab-case, SCREAMING_SNAKE_CASE
+      nameStyle = "camelCase"
 
-    // Image scales to export (optional, defaults to [1, 2, 3])
-    scales = new Listing { 1; 2; 3 }
+      // Image scales to export (optional, defaults to [1, 2, 3])
+      scales = new Listing { 1.0; 2.0; 3.0 }
 
-    // Swift file paths (optional)
-    imageSwift = "./Sources/Generated/UIImage+Images.swift"
-    swiftUIImageSwift = "./Sources/Generated/Image+Images.swift"
+      // Swift file paths (optional)
+      imageSwift = "./Sources/Generated/UIImage+Images.swift"
+      swiftUIImageSwift = "./Sources/Generated/Image+Images.swift"
+    }
   }
 }
 ```
@@ -189,8 +191,10 @@ HEIC (High Efficiency Image Container) offers ~40-50% smaller file sizes compare
 
 ```pkl
 ios = new iOS.iOSConfig {
-  images = new iOS.ImagesEntry {
-    outputFormat = "heic"
+  images = new Listing {
+    new iOS.ImagesEntry {
+      outputFormat = "heic"
+    }
   }
 }
 ```
@@ -219,9 +223,11 @@ HEIC works with both PNG source (default) and SVG source:
 
 ```pkl
 ios = new iOS.iOSConfig {
-  images = new iOS.ImagesEntry {
-    sourceFormat = "svg"    // Fetch SVG, rasterize locally
-    outputFormat = "heic"   // Encode as HEIC
+  images = new Listing {
+    new iOS.ImagesEntry {
+      sourceFormat = "svg"    // Fetch SVG, rasterize locally
+      outputFormat = "heic"   // Encode as HEIC
+    }
   }
 }
 ```
@@ -236,12 +242,14 @@ is rasterized locally and encoded as WebP.
 
 ```pkl
 ios = new iOS.iOSConfig {
-  images = new iOS.ImagesEntry {
-    sourceFormat = "svg"    // Fetch SVG, rasterize locally
-    outputFormat = "webp"   // Encode as WebP
-    webpOptions = new Common.WebpOptions {
-      encoding = "lossy"    // or "lossless"
-      quality = 80          // 0-100, lossy only
+  images = new Listing {
+    new iOS.ImagesEntry {
+      sourceFormat = "svg"    // Fetch SVG, rasterize locally
+      outputFormat = "webp"   // Encode as WebP
+      webpOptions = new Common.WebpOptions {
+        encoding = "lossy"    // or "lossless"
+        quality = 80          // 0-100, lossy only
+      }
     }
   }
 }
@@ -268,8 +276,10 @@ Configure which scales to export:
 
 ```pkl
 ios = new iOS.iOSConfig {
-  images = new iOS.ImagesEntry {
-    scales = new Listing { 1; 2; 3 }  // @1x, @2x, @3x
+  images = new Listing {
+    new iOS.ImagesEntry {
+      scales = new Listing { 1.0; 2.0; 3.0 }  // @1x, @2x, @3x
+    }
   }
 }
 ```

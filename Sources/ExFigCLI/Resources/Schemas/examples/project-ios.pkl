@@ -12,7 +12,11 @@ ios = new iOS.iOSConfig {
 
   colors = new Listing {
     new iOS.ColorsEntry {
-      // Source comes from common.variablesColors (inherited from base.pkl)
+      // common.variablesColors comes from base.pkl
+      tokensFileId = module.common.variablesColors.tokensFileId
+      tokensCollectionName = module.common.variablesColors.tokensCollectionName
+      lightModeName = module.common.variablesColors.lightModeName
+      darkModeName = module.common.variablesColors.darkModeName
       useColorAssets = true
       assetsFolder = "Colors"
       nameStyle = "camelCase"
