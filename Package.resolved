@@ -1,5 +1,5 @@
 {
-  "originHash" : "1cfbef717a9d770d115d667910b789a00f7681e21a6754417d794b0eeb527305",
+  "originHash" : "07c0792c7795ca8cafdfcd14ab77c114fe012a597b22f0bdd310385f3bba76c1",
   "pins" : [
     {
       "identity" : "aexml",
@@ -231,8 +231,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/DesignPipe/swift-svgkit.git",
       "state" : {
-        "revision" : "6e10eef2bbb4b5921a2d59d391647e6c1c81400b",
-        "version" : "0.2.0"
+        "revision" : "d8b4e4239de469c74b91493fc56c0fc8ded19416",
+        "version" : "0.2.1"
       }
     },
     {
