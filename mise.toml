@@ -36,21 +36,22 @@ git config core.hooksPath .githooks 2>/dev/null || true
 # --- Swift Development ---
 swiftformat = "0.64.8" # Swift code formatting
 swiftlint = "0.65.1"   # Swift linting
-xcsift = "1.7.5"       # xcodebuild output filtering
+xcsift = "1.7.6"       # xcodebuild output filtering
 
 # --- Documentation & Formatting ---
-dprint = "0.66.3" # MD/JSON/YAML formatting (Rust, fast)
+dprint = "0.67.1" # MD/JSON/YAML formatting (Rust, fast)
 
 # --- Git & CI ---
-hk = "2.16.0"        # Git hooks manager
+hk = "2.18.0"        # Git hooks manager
 actionlint = "1.7.12" # GitHub Actions linting
+shellcheck = "0.12.0" # Shell checks that actionlint runs
 git-cliff = "2.14.2" # Changelog generation
 
 # --- Configuration ---
-pkl = "0.33.1" # Configuration language (for hk.pkl)
+pkl = "0.33.2" # Configuration language (for hk.pkl)
 
 # --- CLI Spec ---
-usage = "7.6.0" # CLI spec → shell completions, docs, man pages
+usage = "7.7.0" # CLI spec → shell completions, docs, man pages
 
 
 # =============================================================================

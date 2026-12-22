@@ -111,8 +111,8 @@ ExFig CI runs on macOS, Linux (Ubuntu 22.04), and Windows. On Windows:
 # Windows CI example
 - uses: compnerd/gha-setup-swift@v0.5.1
   with:
-    swift-version: swift-6.4.3-release
-    swift-build: 6.4.3-RELEASE
+    swift-version: swift-6.4.4-release
+    swift-build: 6.4.4-RELEASE
 
 - name: Build
   run: swift build

@@ -47,11 +47,11 @@ final class EnumBridgingTests: XCTestCase {
         // Verify the switch-based bridging in iOSColorsEntry covers all cases correctly.
         let expectations: [(Common.NameStyle, NameStyle)] = [
             (.camelCase, .camelCase),
-            (.snake_case, .snakeCase),
+            (.snakeCase, .snakeCase),
             (.pascalCase, .pascalCase),
             (.flatCase, .flatCase),
             (.kebabCase, .kebabCase),
-            (.sCREAMING_SNAKE_CASE, .screamingSnakeCase),
+            (.screamingSnakeCase, .screamingSnakeCase),
         ]
 
         for (pklStyle, expectedCore) in expectations {
@@ -92,11 +92,11 @@ final class EnumBridgingTests: XCTestCase {
     func testiOSIconsEntryCoreNameStyleMapsAllCases() {
         let expectations: [(Common.NameStyle, NameStyle)] = [
             (.camelCase, .camelCase),
-            (.snake_case, .snakeCase),
+            (.snakeCase, .snakeCase),
             (.pascalCase, .pascalCase),
             (.flatCase, .flatCase),
             (.kebabCase, .kebabCase),
-            (.sCREAMING_SNAKE_CASE, .screamingSnakeCase),
+            (.screamingSnakeCase, .screamingSnakeCase),
         ]
 
         for (pklStyle, expectedCore) in expectations {
@@ -137,11 +137,11 @@ final class EnumBridgingTests: XCTestCase {
     func testiOSImagesEntryCoreNameStyleMapsAllCases() {
         let expectations: [(Common.NameStyle, NameStyle)] = [
             (.camelCase, .camelCase),
-            (.snake_case, .snakeCase),
+            (.snakeCase, .snakeCase),
             (.pascalCase, .pascalCase),
             (.flatCase, .flatCase),
             (.kebabCase, .kebabCase),
-            (.sCREAMING_SNAKE_CASE, .screamingSnakeCase),
+            (.screamingSnakeCase, .screamingSnakeCase),
         ]
 
         for (pklStyle, expectedCore) in expectations {
@@ -185,11 +185,11 @@ final class EnumBridgingTests: XCTestCase {
     func testAndroidIconsEntryEffectiveNameStyleMapsAllCases() {
         let expectations: [(Common.NameStyle, NameStyle)] = [
             (.camelCase, .camelCase),
-            (.snake_case, .snakeCase),
+            (.snakeCase, .snakeCase),
             (.pascalCase, .pascalCase),
             (.flatCase, .flatCase),
             (.kebabCase, .kebabCase),
-            (.sCREAMING_SNAKE_CASE, .screamingSnakeCase),
+            (.screamingSnakeCase, .screamingSnakeCase),
         ]
 
         for (pklStyle, expectedCore) in expectations {
@@ -255,11 +255,11 @@ final class EnumBridgingTests: XCTestCase {
     func testAndroidImagesEntryEffectiveNameStyleMapsAllCases() {
         let expectations: [(Common.NameStyle, NameStyle)] = [
             (.camelCase, .camelCase),
-            (.snake_case, .snakeCase),
+            (.snakeCase, .snakeCase),
             (.pascalCase, .pascalCase),
             (.flatCase, .flatCase),
             (.kebabCase, .kebabCase),
-            (.sCREAMING_SNAKE_CASE, .screamingSnakeCase),
+            (.screamingSnakeCase, .screamingSnakeCase),
         ]
 
         for (pklStyle, expectedCore) in expectations {
@@ -321,11 +321,11 @@ final class EnumBridgingTests: XCTestCase {
     func testAndroidNameTransformResolvedStyleMapsAllCases() {
         let expectations: [(Common.NameStyle, NameStyle)] = [
             (.camelCase, .camelCase),
-            (.snake_case, .snakeCase),
+            (.snakeCase, .snakeCase),
             (.pascalCase, .pascalCase),
             (.flatCase, .flatCase),
             (.kebabCase, .kebabCase),
-            (.sCREAMING_SNAKE_CASE, .screamingSnakeCase),
+            (.screamingSnakeCase, .screamingSnakeCase),
         ]
 
         for (pklStyle, expectedCore) in expectations {

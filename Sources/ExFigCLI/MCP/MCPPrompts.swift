@@ -14,7 +14,11 @@
             name: "setup-config",
             description: "Guide through creating an exfig.pkl configuration file for a specific platform",
             arguments: [
-                .init(name: "platform", description: "Target platform: ios, android, flutter, or web", required: true),
+                .init(
+                    name: "platform",
+                    description: "Target platform: ios, android, flutter, or web",
+                    isRequired: true
+                ),
                 .init(name: "source", description: "Design source: figma (default) or penpot"),
                 .init(
                     name: "project_path",
@@ -27,7 +31,7 @@
             name: "troubleshoot-export",
             description: "Diagnose and fix ExFig export errors",
             arguments: [
-                .init(name: "error_message", description: "The error message from the failed export", required: true),
+                .init(name: "error_message", description: "The error message from the failed export", isRequired: true),
                 .init(
                     name: "config_path",
                     description: "Path to the PKL config file used during export"
@@ -106,8 +110,8 @@
             """
 
             return .init(
-                description: "Setup ExFig \(platform) configuration with Figma at \(projectPath)",
-                messages: [.user(.text(text: text))]
+                messages: [.user(.text(text))],
+                description: "Setup ExFig \(platform) configuration with Figma at \(projectPath)"
             )
         }
 
@@ -143,8 +147,8 @@
             """
 
             return .init(
-                description: "Setup ExFig \(platform) configuration with Penpot at \(projectPath)",
-                messages: [.user(.text(text: text))]
+                messages: [.user(.text(text))],
+                description: "Setup ExFig \(platform) configuration with Penpot at \(projectPath)"
             )
         }
 
@@ -181,8 +185,8 @@
             """
 
             return .init(
-                description: "Troubleshoot ExFig export error",
-                messages: [.user(.text(text: text))]
+                messages: [.user(.text(text))],
+                description: "Troubleshoot ExFig export error"
             )
         }
     }

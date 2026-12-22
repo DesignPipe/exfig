@@ -82,11 +82,11 @@ final class iOSTypographyExporterTests: XCTestCase {
             swiftUIFontSwift: nil,
             generateLabels: true,
             labelsDirectory: "/path/to/Labels",
-            nameStyle: .snake_case
+            nameStyle: .snakeCase
         )
 
         XCTAssertEqual(entry.fontSwift, "/path/to/UIFont+Extension.swift")
-        XCTAssertEqual(entry.nameStyle, Common.NameStyle.snake_case)
+        XCTAssertEqual(entry.nameStyle, Common.NameStyle.snakeCase)
         XCTAssertTrue(entry.generateLabels)
         XCTAssertEqual(entry.labelsDirectory, "/path/to/Labels")
     }
@@ -174,7 +174,7 @@ final class iOSTypographyExporterTests: XCTestCase {
             swiftUIFontSwift: nil,
             generateLabels: false,
             labelsDirectory: nil,
-            nameStyle: .snake_case
+            nameStyle: .snakeCase
         )
 
         XCTAssertEqual(entry.coreNameStyle, NameStyle.snakeCase)
