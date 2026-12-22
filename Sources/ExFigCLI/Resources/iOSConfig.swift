@@ -32,41 +32,6 @@ figma = new Figma.FigmaConfig {
 // [optional] Common export parameters
 common = new Common.CommonConfig {
   // [optional]
-  colors = new Common.Colors {
-    // [optional] RegExp pattern for color name validation before exporting.
-    // If a name contains "/" symbol it will be replaced by "_" before executing the RegExp.
-    nameValidateRegexp = "^([a-zA-Z_]+)$" // RegExp pattern for: background, background_primary, widget_primary_background
-    // [optional] RegExp pattern for replacing. Supports only $n
-    nameReplaceRegexp = "color_$1"
-    // [optional] Extract light and dark mode from the lightFileId using name suffix splitting
-    // suffixDarkMode = new Common.SuffixDarkMode { suffix = "_dark" }
-    // [optional] If suffixDarkMode is set, customize the suffix to denote a light high contrast color. Defaults to '_lightHC'
-    // lightHCModeSuffix = "_lightHC"
-    // [optional] If suffixDarkMode is set, customize the suffix to denote a dark high contrast color. Defaults to '_darkHC'
-    // darkHCModeSuffix = "_darkHC"
-  }
-  // [optional] Use variablesColors instead of colors to export colors from Figma Variables. Cannot be used together with colors.
-  // variablesColors = new Common.VariablesColors {
-  //   // [required] Identifier of the file containing variables
-  //   tokensFileId = "shPilWnVdJfo10YF12345"
-  //   // [required] Variables collection name
-  //   tokensCollectionName = "Base collection"
-  //   // [required] Name of the column containing light color variables in the tokens table
-  //   lightModeName = "Light"
-  //   // [optional] Name of the column containing dark color variables in the tokens table
-  //   darkModeName = "Dark"
-  //   // [optional] Name of the column containing light high contrast color variables in the tokens table
-  //   lightHCModeName = "Contrast Light"
-  //   // [optional] Name of the column containing dark high contrast color variables in the tokens table
-  //   darkHCModeName = "Contrast Dark"
-  //   // [optional] Name of the column containing color variables in the primitive table. If a value is not specified, the default values will be taken
-  //   primitivesModeName = "Collection_1"
-  //   // [optional] RegExp pattern for color name validation before exporting.
-  //   nameValidateRegexp = "^([a-zA-Z_]+)$"
-  //   // [optional] RegExp pattern for replacing. Supports only $n
-  //   nameReplaceRegexp = "color_$1"
-  // }
-  // [optional]
   icons = new Common.Icons {
     // [optional] Name of the Figma's frame where icons components are located
     figmaFrameName = "Icons"
@@ -127,62 +92,87 @@ ios = new iOS.iOSConfig {
   // templatesPath = "./Resources/Templates"
 
   // [optional] Parameters for exporting colors
-  colors = new iOS.ColorsEntry {
-    // How to export colors? Use .xcassets and UIColor extension (useColorAssets = true) or extension only (useColorAssets = false)
-    useColorAssets = true
-    // [required if useColorAssets = true] Name of the folder inside Assets.xcassets where to place colors (.colorset directories)
-    assetsFolder = "Colors"
-    // Color name style: camelCase or snake_case
-    nameStyle = "camelCase"
-    // [optional] Absolute or relative path to swift file where to export UIKit colors (UIColor) for accessing from the code (e.g. UIColor.backgroundPrimary)
-    colorSwift = "./Sources/UIColor+extension.swift"
-    // [optional] Absolute or relative path to swift file where to export SwiftUI colors (Color) for accessing from the code (e.g. Color.backgroundPrimary)
-    swiftuiColorSwift = "./Source/Color+extension.swift"
-    // [optional] If true and a color style name contains symbol "/" then "/" symbol indicates grouping by folders,
-    // and each folder will have the "Provides Namespace" property enabled. Defaults to false.
-    groupUsingNamespace = false
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      // Identifier of the Figma file containing the color variables
+      tokensFileId = "shPilWnVdJfo10YF12345"
+      // Name of the variables collection
+      tokensCollectionName = "Base collection"
+      // Name of the column containing light color variables
+      lightModeName = "Light"
+      // [optional] Name of the column containing dark color variables
+      darkModeName = "Dark"
+      // [optional] Name of the column containing light high contrast color variables
+      // lightHCModeName = "Contrast Light"
+      // [optional] Name of the column containing dark high contrast color variables
+      // darkHCModeName = "Contrast Dark"
+      // [optional] Name of the column containing color variables in the primitives table. Without it, ExFig uses the default values.
+      // primitivesModeName = "Collection_1"
+      // [optional] RegExp pattern for color name validation before exporting.
+      // If a name contains "/" symbol it will be replaced by "_" before executing the RegExp.
+      // nameValidateRegexp = "^([a-zA-Z_]+)$"
+      // [optional] RegExp pattern for replacing. Supports only $n
+      // nameReplaceRegexp = "color_$1"
+      // How to export colors? Use .xcassets and UIColor extension (useColorAssets = true) or extension only (useColorAssets = false)
+      useColorAssets = true
+      // [required if useColorAssets = true] Name of the folder inside Assets.xcassets where to place colors (.colorset directories)
+      assetsFolder = "Colors"
+      // Color name style: camelCase or snake_case
+      nameStyle = "camelCase"
+      // [optional] Absolute or relative path to swift file where to export UIKit colors (UIColor) for accessing from the code (e.g. UIColor.backgroundPrimary)
+      colorSwift = "./Sources/UIColor+extension.swift"
+      // [optional] Absolute or relative path to swift file where to export SwiftUI colors (Color) for accessing from the code (e.g. Color.backgroundPrimary)
+      swiftuiColorSwift = "./Source/Color+extension.swift"
+      // [optional] If true and a color style name contains symbol "/" then "/" symbol indicates grouping by folders,
+      // and each folder will have the "Provides Namespace" property enabled. Defaults to false.
+      groupUsingNamespace = false
+    }
   }
 
   // [optional] Parameters for exporting icons
-  icons = new iOS.IconsEntry {
-    // Image file format: pdf or svg
-    format = "pdf"
-    // Name of the folder inside Assets.xcassets where to place icons (.imageset directories)
-    assetsFolder = "Icons"
-    // Icon name style: camelCase or snake_case
-    nameStyle = "camelCase"
-    // [optional] An array of icon names that will support Preserve Vector Data. Use "*" to enable for all icons.
-    preservesVectorRepresentation = new Listing {
-      "ic24TabBarMain"
-      "ic24TabBarEvents"
-      "ic24TabBarProfile"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      // Image file format: pdf or svg
+      format = "pdf"
+      // Name of the folder inside Assets.xcassets where to place icons (.imageset directories)
+      assetsFolder = "Icons"
+      // Icon name style: camelCase or snake_case
+      nameStyle = "camelCase"
+      // [optional] An array of icon names that will support Preserve Vector Data. Use "*" to enable for all icons.
+      preservesVectorRepresentation = new Listing {
+        "ic24TabBarMain"
+        "ic24TabBarEvents"
+        "ic24TabBarProfile"
+      }
+      // [optional] Absolute or relative path to swift file where to export icons (SwiftUI's Image) for accessing from the code (e.g. Image.illZeroNoInternet)
+      swiftUIImageSwift = "./Source/Image+extension_icons.swift"
+      // [optional] Absolute or relative path to swift file where to generate extension for UIImage for accessing icons from the code (e.g. UIImage.ic24ArrowRight)
+      imageSwift = "./Example/Source/UIImage+extension_icons.swift"
+      // [optional] Asset render mode: "template", "original" or "default". Default value is "template".
+      // renderMode = "default"
+      // [optional] Suffix for filtering icons to use "default" render mode. Works when renderMode is "template".
+      // renderModeDefaultSuffix = "_default"
+      // [optional] Suffix for filtering icons to use "original" render mode. Works when renderMode is "template".
+      // renderModeOriginalSuffix = "_original"
+      // [optional] Suffix for filtering icons to use "template" render mode. Works when renderMode is not "template".
+      // renderModeTemplateSuffix = "_template"
     }
-    // [optional] Absolute or relative path to swift file where to export icons (SwiftUI's Image) for accessing from the code (e.g. Image.illZeroNoInternet)
-    swiftUIImageSwift = "./Source/Image+extension_icons.swift"
-    // [optional] Absolute or relative path to swift file where to generate extension for UIImage for accessing icons from the code (e.g. UIImage.ic24ArrowRight)
-    imageSwift = "./Example/Source/UIImage+extension_icons.swift"
-    // [optional] Asset render mode: "template", "original" or "default". Default value is "template".
-    // renderMode = "default"
-    // [optional] Suffix for filtering icons to use "default" render mode. Works when renderMode is "template".
-    // renderModeDefaultSuffix = "_default"
-    // [optional] Suffix for filtering icons to use "original" render mode. Works when renderMode is "template".
-    // renderModeOriginalSuffix = "_original"
-    // [optional] Suffix for filtering icons to use "template" render mode. Works when renderMode is not "template".
-    // renderModeTemplateSuffix = "_template"
   }
 
   // [optional] Parameters for exporting images
-  images = new iOS.ImagesEntry {
-    // Name of the folder inside Assets.xcassets where to place images (.imageset directories)
-    assetsFolder = "Illustrations"
-    // Image name style: camelCase or snake_case
-    nameStyle = "camelCase"
-    // [optional] An array of asset scales that should be downloaded. The valid values are 1, 2, 3. The default value is [1, 2, 3].
-    scales = new Listing { 1.0; 2.0; 3.0 }
-    // [optional] Absolute or relative path to swift file where to export images (SwiftUI's Image) for accessing from the code (e.g. Image.illZeroNoInternet)
-    swiftUIImageSwift = "./Source/Image+extension_illustrations.swift"
-    // [optional] Absolute or relative path to swift file where to generate extension for UIImage for accessing illustrations from the code (e.g. UIImage.illZeroNoInternet)
-    imageSwift = "./Example/Source/UIImage+extension_illustrations.swift"
+  images = new Listing {
+    new iOS.ImagesEntry {
+      // Name of the folder inside Assets.xcassets where to place images (.imageset directories)
+      assetsFolder = "Illustrations"
+      // Image name style: camelCase or snake_case
+      nameStyle = "camelCase"
+      // [optional] An array of asset scales that should be downloaded. The valid values are 1, 2, 3. The default value is [1, 2, 3].
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      // [optional] Absolute or relative path to swift file where to export images (SwiftUI's Image) for accessing from the code (e.g. Image.illZeroNoInternet)
+      swiftUIImageSwift = "./Source/Image+extension_illustrations.swift"
+      // [optional] Absolute or relative path to swift file where to generate extension for UIImage for accessing illustrations from the code (e.g. UIImage.illZeroNoInternet)
+      imageSwift = "./Example/Source/UIImage+extension_illustrations.swift"
+    }
   }
 
   // [optional] Parameters for exporting typography

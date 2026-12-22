@@ -123,6 +123,7 @@ jobs:
 
       - name: Run tests
         # Build tests separately to avoid hangs from concurrent build + test execution
+        timeout-minutes: 10
         run: swift test --skip-build --parallel 2>&1 | xcsift
 
   linux-release-portability:

@@ -119,11 +119,14 @@ public enum PKLEvaluator {
         options.allowedModules = allowedModules
         options.allowedResources = allowedResources
 
-        return try await PklSwift.withEvaluator(options: options.withModuleReader(schemas)) { evaluator in
-            try await evaluator.evaluateModule(
-                source: .path(configPath.path),
-                as: ExFig.ModuleImpl.self
-            )
+        let evaluatorOptions = options.withModuleReader(schemas)
+        return try await EvaluationQueue.shared.run {
+            try await PklSwift.withEvaluator(options: evaluatorOptions) { evaluator in
+                try await evaluator.evaluateModule(
+                    source: .path(configPath.path),
+                    as: ExFig.ModuleImpl.self
+                )
+            }
         }
     }
 
@@ -148,11 +151,14 @@ public enum PKLEvaluator {
         options.allowedModules = allowedModules
         options.allowedResources = allowedResources
 
-        return try await PklSwift.withEvaluator(options: options.withModuleReader(schemas)) { evaluator in
-            try await evaluator.evaluateModule(
-                source: .path(configPath.path),
-                as: Lint.ModuleImpl.self
-            )
+        let evaluatorOptions = options.withModuleReader(schemas)
+        return try await EvaluationQueue.shared.run {
+            try await PklSwift.withEvaluator(options: evaluatorOptions) { evaluator in
+                try await evaluator.evaluateModule(
+                    source: .path(configPath.path),
+                    as: Lint.ModuleImpl.self
+                )
+            }
         }
     }
 }

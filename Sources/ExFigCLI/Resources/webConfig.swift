@@ -29,33 +29,6 @@ figma = new Figma.FigmaConfig {
 // [optional] Common export parameters
 common = new Common.CommonConfig {
   // [optional]
-  colors = new Common.Colors {
-    // [optional] RegExp pattern for color name validation before exporting.
-    // If a name contains "/" symbol it will be replaced by "_" before executing the RegExp.
-    nameValidateRegexp = "^([a-zA-Z_]+)$"
-    // [optional] RegExp pattern for replacing. Supports only $n
-    nameReplaceRegexp = "color_$1"
-    // [optional] Extract light and dark mode from the lightFileId using name suffix splitting
-    // suffixDarkMode = new Common.SuffixDarkMode { suffix = "_dark" }
-  }
-  // [optional] Use variablesColors to export colors from Figma Variables.
-  // variablesColors = new Common.VariablesColors {
-  //   // [required] Identifier of the file containing variables
-  //   tokensFileId = "shPilWnVdJfo10YF12345"
-  //   // [required] Variables collection name
-  //   tokensCollectionName = "Base collection"
-  //   // [required] Name of the column containing light color variables in the tokens table
-  //   lightModeName = "Light"
-  //   // [optional] Name of the column containing dark color variables in the tokens table
-  //   darkModeName = "Dark"
-  //   // [optional] Name of the column containing color variables in the primitive table.
-  //   primitivesModeName = "Collection_1"
-  //   // [optional] RegExp pattern for color name validation before exporting.
-  //   nameValidateRegexp = "^([a-zA-Z_]+)$"
-  //   // [optional] RegExp pattern for replacing. Supports only $n
-  //   nameReplaceRegexp = "color_$1"
-  // }
-  // [optional]
   icons = new Common.Icons {
     // [optional] Name of the Figma's frame where icons components are located
     figmaFrameName = "Icons"
@@ -93,35 +66,60 @@ web = new Web.WebConfig {
   // templatesPath = "./Resources/Templates"
 
   // Parameters for exporting colors
-  colors = new Web.ColorsEntry {
-    // [optional] Output directory for color files (overrides web.output)
-    outputDirectory = "."
-    // [optional] CSS file name for theme variables
-    cssFileName = "theme.css"
-    // [optional] TypeScript file name for CSS variable references
-    tsFileName = "variables.ts"
-    // [optional] JSON file name for design tokens (useful for tooling integration)
-    // jsonFileName = "tokens.json"
+  colors = new Listing {
+    new Web.ColorsEntry {
+      // Identifier of the Figma file containing the color variables
+      tokensFileId = "shPilWnVdJfo10YF12345"
+      // Name of the variables collection
+      tokensCollectionName = "Base collection"
+      // Name of the column containing light color variables
+      lightModeName = "Light"
+      // [optional] Name of the column containing dark color variables
+      darkModeName = "Dark"
+      // [optional] Name of the column containing light high contrast color variables
+      // lightHCModeName = "Contrast Light"
+      // [optional] Name of the column containing dark high contrast color variables
+      // darkHCModeName = "Contrast Dark"
+      // [optional] Name of the column containing color variables in the primitives table. Without it, ExFig uses the default values.
+      // primitivesModeName = "Collection_1"
+      // [optional] RegExp pattern for color name validation before exporting.
+      // If a name contains "/" symbol it will be replaced by "_" before executing the RegExp.
+      // nameValidateRegexp = "^([a-zA-Z_]+)$"
+      // [optional] RegExp pattern for replacing. Supports only $n
+      // nameReplaceRegexp = "color_$1"
+      // [optional] Output directory for color files (overrides web.output)
+      outputDirectory = "."
+      // [optional] CSS file name for theme variables
+      cssFileName = "theme.css"
+      // [optional] TypeScript file name for CSS variable references
+      tsFileName = "variables.ts"
+      // [optional] JSON file name for design tokens (useful for tooling integration)
+      // jsonFileName = "tokens.json"
+    }
   }
 
   // Parameters for exporting icons
-  icons = new Web.IconsEntry {
-    // Output directory for React icon components
-    outputDirectory = "./src/icons"
-    // [optional] Directory for raw SVG files
-    svgDirectory = "assets/icons"
-    // [optional] Generate React TSX components (default: true)
-    generateReactComponents = true
+  icons = new Listing {
+    new Web.IconsEntry {
+      // Output directory for React icon components
+      outputDirectory = "./src/icons"
+      // [optional] Directory for raw SVG files
+      svgDirectory = "assets/icons"
+      // [optional] Generate React TSX components (default: true)
+      generateReactComponents = true
+    }
   }
 
   // Parameters for exporting images
-  images = new Web.ImagesEntry {
-    // Output directory for image components
-    outputDirectory = "./src/images"
-    // [optional] Directory for raw image assets
-    assetsDirectory = "assets/images"
-    // [optional] Generate React TSX components (default: true)
-    generateReactComponents = true
+  images = new Listing {
+    new Web.ImagesEntry {
+      // Output directory for image components
+      outputDirectory = "./src/images"
+      // [optional] Directory for raw image assets
+      assetsDirectory = "assets/images"
+      // [optional] Generate React TSX components (default: true)
+      generateReactComponents = true
+    }
   }
 }
 

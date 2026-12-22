@@ -104,68 +104,29 @@ struct InitWizardTests {
         #expect(output.contains("// figmaPageName = "))
     }
 
-    // MARK: - applyResult: Variables colors
+    // MARK: - applyResult: Color variables
 
-    @Test("applyResult replaces colors with variablesColors when variables config provided")
-    func variablesColorsReplacesStyles() {
+    @Test("applyResult writes the variables source to the colors entry")
+    func substituteVariables() {
         let vars = InitVariablesConfig(
-            tokensFileId: "TOKENS_FILE",
-            collectionName: "My Tokens",
-            lightModeName: "Day",
-            darkModeName: "Night"
+            tokensFileId: "TOKENS_FILE", collectionName: "My Tokens", lightModeName: "Day", darkModeName: "Night"
         )
-        let result = makeResult(variablesConfig: vars)
-        let output = InitWizard.applyResult(result, to: iosTemplate)
-        // Regular colors section removed
-        #expect(!output.contains("colors = new Common.Colors {"))
-        // variablesColors uncommented and populated
-        #expect(output.contains("variablesColors = new Common.VariablesColors {"))
-        #expect(output.contains("tokensFileId = \"TOKENS_FILE\""))
-        #expect(output.contains("tokensCollectionName = \"My Tokens\""))
-        #expect(output.contains("lightModeName = \"Day\""))
-        #expect(output.contains("darkModeName = \"Night\""))
+        let output = InitWizard.applyResult(makeResult(variablesConfig: vars), to: iosTemplate)
+        #expect(output.contains("      tokensFileId = \"TOKENS_FILE\""))
+        #expect(output.contains("      tokensCollectionName = \"My Tokens\""))
+        #expect(output.contains("      lightModeName = \"Day\""))
+        #expect(output.contains("      darkModeName = \"Night\""))
     }
 
-    @Test("applyResult comments out darkModeName when variables config has no dark mode")
-    func variablesColorsNoDarkMode() {
+    @Test("applyResult removes darkModeName and its comment when there is no dark mode")
+    func removeDarkModeName() {
         let vars = InitVariablesConfig(
-            tokensFileId: "TOKENS_FILE",
-            collectionName: "Primitives",
-            lightModeName: "Light",
-            darkModeName: nil
+            tokensFileId: "TOKENS_FILE", collectionName: "Primitives", lightModeName: "Light", darkModeName: nil
         )
-        let result = makeResult(variablesConfig: vars)
-        let output = InitWizard.applyResult(result, to: iosTemplate)
-        #expect(output.contains("variablesColors = new Common.VariablesColors {"))
-        // darkModeName should be commented out
-        let darkModeLines = output.components(separatedBy: "\n")
-            .filter { $0.contains("darkModeName") }
-        for line in darkModeLines {
-            #expect(
-                line.trimmingCharacters(in: .whitespaces).hasPrefix("//"),
-                "darkModeName should be commented: \(line)"
-            )
-        }
-    }
-
-    @Test("applyResult with styles removes variablesColors comment block")
-    func stylesRemovesVariablesBlock() {
-        let result = makeResult(variablesConfig: nil)
-        let output = InitWizard.applyResult(result, to: iosTemplate)
-        #expect(output.contains("colors = new Common.Colors {"))
-        #expect(!output.contains("variablesColors = new Common.VariablesColors {"))
-    }
-
-    @Test("Brace balance with variablesColors")
-    func balancedBracesWithVariables() {
-        let vars = InitVariablesConfig(
-            tokensFileId: "ID", collectionName: "C", lightModeName: "L", darkModeName: "D"
-        )
-        let result = makeResult(variablesConfig: vars)
-        let output = InitWizard.applyResult(result, to: iosTemplate)
-        let openCount = output.filter { $0 == "{" }.count
-        let closeCount = output.filter { $0 == "}" }.count
-        #expect(openCount == closeCount, "Unbalanced braces: \(openCount) open vs \(closeCount) close")
+        let output = InitWizard.applyResult(makeResult(variablesConfig: vars), to: iosTemplate)
+        #expect(!output.contains("darkModeName"))
+        #expect(!output.contains("containing dark color variables"))
+        #expect(output.contains("lightModeName = \"Light\""))
     }
 
     // MARK: - applyResult: Section removal
@@ -174,9 +135,8 @@ struct InitWizardTests {
     func removeColorsSection() {
         let result = makeResult(selectedAssetTypes: [.icons, .images, .typography])
         let output = InitWizard.applyResult(result, to: iosTemplate)
-        #expect(!output.contains("colors = new Common.Colors {"))
-        #expect(!output.contains("colors = new iOS.ColorsEntry {"))
-        #expect(!output.contains("variablesColors = new Common.VariablesColors {"))
+        #expect(!output.contains("new iOS.ColorsEntry {"))
+        #expect(!output.contains("tokensFileId"))
     }
 
     @Test("applyResult removes icons section when not selected")
@@ -184,7 +144,7 @@ struct InitWizardTests {
         let result = makeResult(selectedAssetTypes: [.colors, .images, .typography])
         let output = InitWizard.applyResult(result, to: iosTemplate)
         #expect(!output.contains("icons = new Common.Icons {"))
-        #expect(!output.contains("icons = new iOS.IconsEntry {"))
+        #expect(!output.contains("new iOS.IconsEntry {"))
     }
 
     @Test("applyResult removes images section when not selected")
@@ -192,7 +152,7 @@ struct InitWizardTests {
         let result = makeResult(selectedAssetTypes: [.colors, .icons, .typography])
         let output = InitWizard.applyResult(result, to: iosTemplate)
         #expect(!output.contains("images = new Common.Images {"))
-        #expect(!output.contains("images = new iOS.ImagesEntry {"))
+        #expect(!output.contains("new iOS.ImagesEntry {"))
     }
 
     @Test("applyResult removes typography section for iOS when not selected")
@@ -207,8 +167,7 @@ struct InitWizardTests {
     func removeMultipleSections() {
         let result = makeResult(selectedAssetTypes: [.colors])
         let output = InitWizard.applyResult(result, to: iosTemplate)
-        #expect(output.contains("colors = new Common.Colors {"))
-        #expect(output.contains("colors = new iOS.ColorsEntry {"))
+        #expect(output.contains("new iOS.ColorsEntry {"))
         #expect(!output.contains("icons = new Common.Icons {"))
         #expect(!output.contains("images = new Common.Images {"))
         #expect(!output.contains("typography = new Common.Typography {"))
@@ -234,10 +193,9 @@ struct InitWizardTests {
         let output = InitWizard.applyResult(result, to: flutterTemplate)
         #expect(output.contains("FLUTTER_ID"))
         #expect(output.contains("FLUTTER_DARK"))
-        #expect(output.contains("colors = new Common.Colors {"))
-        #expect(output.contains("colors = new Flutter.ColorsEntry {"))
-        #expect(output.contains("icons = new Flutter.IconsEntry {"))
-        #expect(output.contains("images = new Flutter.ImagesEntry {"))
+        #expect(output.contains("new Flutter.ColorsEntry {"))
+        #expect(output.contains("new Flutter.IconsEntry {"))
+        #expect(output.contains("new Flutter.ImagesEntry {"))
         #expect(!output.contains("typography = new Common.Typography {"))
         #expect(!output.contains("typography = new Flutter."))
     }
@@ -320,9 +278,9 @@ struct InitWizardCrossPlatformTests {
         let output = InitWizard.applyResult(result, to: androidConfigFileContents)
         #expect(output.contains("ANDROID_ID"))
         #expect(output.contains("ANDROID_DARK"))
-        #expect(output.contains("colors = new Android.ColorsEntry {"))
-        #expect(output.contains("icons = new Android.IconsEntry {"))
-        #expect(output.contains("images = new Android.ImagesEntry {"))
+        #expect(output.contains("new Android.ColorsEntry {"))
+        #expect(output.contains("new Android.IconsEntry {"))
+        #expect(output.contains("new Android.ImagesEntry {"))
         #expect(output.contains("typography = new Android.Typography {"))
         let openCount = output.filter { $0 == "{" }.count
         let closeCount = output.filter { $0 == "}" }.count
@@ -347,9 +305,9 @@ struct InitWizardCrossPlatformTests {
         let output = InitWizard.applyResult(result, to: webConfigFileContents)
         #expect(output.contains("WEB_ID"))
         #expect(!output.contains("darkFileId"))
-        #expect(output.contains("colors = new Web.ColorsEntry {"))
-        #expect(output.contains("icons = new Web.IconsEntry {"))
-        #expect(output.contains("images = new Web.ImagesEntry {"))
+        #expect(output.contains("new Web.ColorsEntry {"))
+        #expect(output.contains("new Web.IconsEntry {"))
+        #expect(output.contains("new Web.ImagesEntry {"))
         #expect(output.contains("figmaFrameName = \"WebIcons\""))
         let openCount = output.filter { $0 == "{" }.count
         let closeCount = output.filter { $0 == "}" }.count

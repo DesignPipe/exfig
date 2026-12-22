@@ -32,25 +32,15 @@ extension InitWizard {
             output = uncommentPageName(in: output, section: "images", name: imagesPage)
         }
 
-        // Handle colors source: variables vs styles
+        // Set the variables source of the colors entry
         if let vars = result.variablesConfig {
-            // Remove regular colors section, uncomment and populate variablesColors
-            output = removeSection(from: output, matching: "colors = new Common.Colors {")
-            output = uncommentVariablesColors(in: output, config: vars)
-        } else if result.selectedAssetTypes.contains(.colors) {
-            // Regular styles: just remove the commented variablesColors block
-            output = removeCommentedVariablesColors(from: output)
+            output = applyVariables(vars, to: output)
         }
 
         // Remove unselected asset sections
         let allTypes: [InitAssetType] = [.colors, .icons, .images, .typography]
         for assetType in allTypes where !result.selectedAssetTypes.contains(assetType) {
             output = removeAssetSections(from: output, assetType: assetType)
-        }
-
-        // When colors removed entirely, also remove commented variablesColors block
-        if !result.selectedAssetTypes.contains(.colors) {
-            output = removeCommentedVariablesColors(from: output)
         }
 
         // Collapse 3+ consecutive blank lines to 2
@@ -184,86 +174,47 @@ extension InitWizard {
         return result.joined(separator: "\n")
     }
 
-    // MARK: - Variables Colors
+    // MARK: - Color Variables
 
-    /// Uncomment `variablesColors` block and substitute values from wizard config.
-    static func uncommentVariablesColors(
-        in template: String,
-        config: InitVariablesConfig
-    ) -> String {
-        let lines = template.components(separatedBy: "\n")
-        var result: [String] = []
-        var inBlock = false
+    /// Fields of the colors entry that name the Figma variables.
+    private static let variablesFields = [
+        "tokensFileId", "tokensCollectionName", "lightModeName", "darkModeName",
+        "lightHCModeName", "darkHCModeName", "primitivesModeName",
+    ]
 
-        for line in lines {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-
-            if !inBlock {
-                if trimmed.hasPrefix("// [optional] Use variablesColors")
-                    || trimmed.hasPrefix("// variablesColors = new Common.VariablesColors {")
-                {
-                    if trimmed.hasPrefix("// variablesColors") {
-                        inBlock = true
-                        result.append("  variablesColors = new Common.VariablesColors {")
-                    }
-                    continue
-                }
-                result.append(line)
-            } else {
-                if trimmed == "// }" {
-                    result.append("  }")
-                    inBlock = false
-                } else if trimmed.hasPrefix("//") {
-                    var uncommented = String(trimmed.dropFirst(2))
-                    if uncommented.hasPrefix(" ") {
-                        uncommented = String(uncommented.dropFirst())
-                    }
-                    uncommented = substituteVariableValue(uncommented, config: config)
-                    result.append("    \(uncommented)")
-                } else {
-                    inBlock = false
-                    result.append(line)
-                }
-            }
+    /// Set the Figma variables that the colors entry reads. Without a dark mode, remove `darkModeName`.
+    static func applyVariables(_ config: InitVariablesConfig, to template: String) -> String {
+        var output = setField("tokensFileId", to: config.tokensFileId, in: template)
+        output = setField("tokensCollectionName", to: config.collectionName, in: output)
+        output = setField("lightModeName", to: config.lightModeName, in: output)
+        return if let darkModeName = config.darkModeName {
+            setField("darkModeName", to: darkModeName, in: output)
+        } else {
+            removeField("darkModeName", from: output)
         }
-
-        return result.joined(separator: "\n")
     }
 
-    /// Remove commented-out `variablesColors` block.
-    static func removeCommentedVariablesColors(from template: String) -> String {
-        let lines = template.components(separatedBy: "\n")
+    /// Replace the string value of each `name = "..."` line.
+    private static func setField(_ name: String, to value: String, in template: String) -> String {
+        template.components(separatedBy: "\n").map { line in
+            let indent = line.prefix(while: { $0 == " " })
+            return line.dropFirst(indent.count).hasPrefix("\(name) = ") ? "\(indent)\(name) = \"\(value)\"" : line
+        }.joined(separator: "\n")
+    }
+
+    /// Remove each `name = ...` line, also if it is a comment, and the comment line before it.
+    private static func removeField(_ name: String, from template: String) -> String {
         var result: [String] = []
-        var removing = false
-
-        for line in lines {
+        for line in template.components(separatedBy: "\n") {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-
-            if !removing {
-                if trimmed.hasPrefix("// variablesColors = new Common.VariablesColors {")
-                    || trimmed
-                    .hasPrefix(
-                        "// [optional] Use variablesColors instead of colors to export colors from Figma Variables."
-                    )
-                    || trimmed
-                    .hasPrefix(
-                        "// [optional] Use variablesColors to export colors from Figma Variables."
-                    )
-                {
-                    removing = true
-                    continue
-                }
+            guard trimmed.hasPrefix("\(name) = ") || trimmed.hasPrefix("// \(name) = ") else {
                 result.append(line)
-            } else {
-                if trimmed.hasPrefix("//") {
-                    continue
-                } else {
-                    removing = false
-                    result.append(line)
-                }
+                continue
+            }
+            if result.last?.trimmingCharacters(in: .whitespaces).hasPrefix("//") == true {
+                result.removeLast()
             }
         }
-
         return result.joined(separator: "\n")
     }
 
@@ -272,7 +223,7 @@ extension InitWizard {
     private static func commonSectionMarkers(for assetType: InitAssetType) -> [String] {
         switch assetType {
         case .colors:
-            ["colors = new Common.Colors {"]
+            []
         case .icons:
             ["icons = new Common.Icons {"]
         case .images:
@@ -285,26 +236,11 @@ extension InitWizard {
     private static func platformSectionMarkers(for assetType: InitAssetType) -> [String] {
         switch assetType {
         case .colors:
-            [
-                "colors = new iOS.ColorsEntry {",
-                "colors = new Android.ColorsEntry {",
-                "colors = new Flutter.ColorsEntry {",
-                "colors = new Web.ColorsEntry {",
-            ]
+            ["colors = new Listing {"]
         case .icons:
-            [
-                "icons = new iOS.IconsEntry {",
-                "icons = new Android.IconsEntry {",
-                "icons = new Flutter.IconsEntry {",
-                "icons = new Web.IconsEntry {",
-            ]
+            ["icons = new Listing {"]
         case .images:
-            [
-                "images = new iOS.ImagesEntry {",
-                "images = new Android.ImagesEntry {",
-                "images = new Flutter.ImagesEntry {",
-                "images = new Web.ImagesEntry {",
-            ]
+            ["images = new Listing {"]
         case .typography:
             [
                 "typography = new iOS.Typography {",
@@ -335,22 +271,6 @@ extension InitWizard {
         }
     }
 
-    private static func substituteVariableValue(_ line: String, config: InitVariablesConfig) -> String {
-        var result = line
-        if result.contains("tokensFileId = ") {
-            result = "tokensFileId = \"\(config.tokensFileId)\""
-        } else if result.contains("tokensCollectionName = ") {
-            result = "tokensCollectionName = \"\(config.collectionName)\""
-        } else if result.contains("lightModeName = ") {
-            result = "lightModeName = \"\(config.lightModeName)\""
-        } else if result.contains("darkModeName = "), let darkMode = config.darkModeName {
-            result = "darkModeName = \"\(darkMode)\""
-        } else if result.contains("darkModeName = "), config.darkModeName == nil {
-            result = "// \(result)"
-        }
-        return result
-    }
-
     // MARK: - Penpot Template Transformation
 
     /// Apply Penpot wizard result to a platform template.
@@ -369,44 +289,18 @@ extension InitWizard {
         // Remove dark file ID lines
         output = removeDarkFileIdLine(from: output)
 
-        // Remove variablesColors block (not applicable for Penpot)
-        output = removeCommentedVariablesColors(from: output)
-
-        // Remove common colors section (Penpot colors use penpotSource on platform entries)
-        output = removeSection(from: output, matching: "colors = new Common.Colors {")
+        // Remove the Figma variables (Penpot colors use penpotSource)
+        for field in variablesFields {
+            output = removeField(field, from: output)
+        }
 
         // Remove common icons/images sections (Penpot uses path filters, not frame names)
         output = removeSection(from: output, matching: "icons = new Common.Icons {")
         output = removeSection(from: output, matching: "images = new Common.Images {")
         output = removeSection(from: output, matching: "typography = new Common.Typography {")
 
-        // Build penpotSource block
-        let baseURLLine = if let baseURL = result.penpotBaseURL {
-            "\n      baseUrl = \"\(baseURL)\""
-        } else {
-            ""
-        }
-
-        let penpotBlock = """
-            penpotSource = new Common.PenpotSource {
-              fileId = "\(result.lightFileId)"\(baseURLLine)
-            }
-        """
-
-        // Insert penpotSource into each remaining platform entry
-        output = insertIntoPlatformEntries(output, block: penpotBlock)
-
-        // Substitute icons/images path filters in platform entries
-        if let iconsFrame = result.iconsFrameName {
-            output = substitutePenpotPathFilter(
-                in: output, entryMarker: "icons", fieldName: "figmaFrameName", value: iconsFrame
-            )
-        }
-        if let imagesFrame = result.imagesFrameName {
-            output = substitutePenpotPathFilter(
-                in: output, entryMarker: "images", fieldName: "figmaFrameName", value: imagesFrame
-            )
-        }
+        // Insert penpotSource and the library path into each platform entry
+        output = insertPenpotSource(into: output, result: result)
 
         // Remove unselected asset sections
         let allTypes: [InitAssetType] = [.colors, .icons, .images, .typography]
@@ -418,50 +312,41 @@ extension InitWizard {
         return output
     }
 
-    /// Insert a block of PKL text after the opening brace of each platform entry.
-    private static func insertIntoPlatformEntries(_ template: String, block: String) -> String {
-        let lines = template.components(separatedBy: "\n")
-        var result: [String] = []
-        let entryPattern = #"= new (iOS|Android|Flutter|Web)\.\w+Entry \{"#
+    /// Insert a `penpotSource` block after the opening brace of each platform entry.
+    ///
+    /// Icons and images also get `figmaFrameName`, because the Penpot source uses it as the library path.
+    private static func insertPenpotSource(into template: String, result: InitWizardResult) -> String {
+        let entryPattern = #"^new (iOS|Android|Flutter|Web)\.\w+Entry \{$"#
+        var output: [String] = []
 
-        for line in lines {
-            result.append(line)
+        for line in template.components(separatedBy: "\n") {
+            output.append(line)
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.range(of: entryPattern, options: .regularExpression) != nil {
-                result.append(block)
+            guard trimmed.range(of: entryPattern, options: .regularExpression) != nil else { continue }
+
+            var block = ["penpotSource = new Common.PenpotSource {", "  fileId = \"\(result.lightFileId)\""]
+            if let baseURL = result.penpotBaseURL {
+                block.append("  baseUrl = \"\(baseURL)\"")
             }
-        }
+            block.append("}")
 
-        return result.joined(separator: "\n")
-    }
-
-    /// Replace `figmaFrameName` value in a platform entry for Penpot path filter.
-    private static func substitutePenpotPathFilter(
-        in template: String,
-        entryMarker: String,
-        fieldName: String,
-        value: String
-    ) -> String {
-        let lines = template.components(separatedBy: "\n")
-        var result: [String] = []
-        var inEntry = false
-
-        for line in lines {
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.contains("\(entryMarker) = new"), trimmed.contains("Entry {") {
-                inEntry = true
-            }
-            if inEntry, trimmed.hasPrefix("\(fieldName) = ") {
-                let indent = String(line.prefix(while: { $0 == " " }))
-                result.append("\(indent)\(fieldName) = \"\(value)\"")
-                inEntry = false
+            let libraryPath: String? = if trimmed.contains(".IconsEntry {") {
+                result.iconsFrameName
+            } else if trimmed.contains(".ImagesEntry {") {
+                result.imagesFrameName
             } else {
-                result.append(line)
+                nil
             }
-            if inEntry, trimmed == "}" { inEntry = false }
+            if let libraryPath {
+                block.append("// Path prefix of the components in the Penpot library")
+                block.append("figmaFrameName = \"\(libraryPath)\"")
+            }
+
+            let indent = String(line.prefix(while: { $0 == " " })) + "  "
+            output += block.map { indent + $0 }
         }
 
-        return result.joined(separator: "\n")
+        return output.joined(separator: "\n")
     }
 
     static func collapseBlankLines(_ text: String) -> String {
