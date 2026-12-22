@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.7.1] - 2026-12-22
+
+### Bug Fixes
+
+- **android**: Restore fills that Figma exports as <use>  by @alexey1312 in [#88](https://github.com/DesignPipe/exfig/pull/88)
+
+
 ## [3.7.0] - 2026-12-10
 
 ### Bug Fixes
