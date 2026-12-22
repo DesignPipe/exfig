@@ -21,7 +21,7 @@ var packageDependencies: [Package.Dependency] = [
     // pkl-swift 0.9 and 0.10 do not compile on Windows (`FileHandle.fileDescriptor`).
     // The fix (apple/pkl-swift#194) is not released yet. Stay on 0.8.x until it is.
     .package(url: "https://github.com/apple/pkl-swift", .upToNextMinor(from: "0.8.2")),
-    .package(url: "https://github.com/DesignPipe/swift-svgkit.git", from: "0.2.0"),
+    .package(url: "https://github.com/DesignPipe/swift-svgkit.git", from: "0.2.1"),
     .package(url: "https://github.com/DesignPipe/swift-figma-api.git", from: "0.4.0"),
     .package(url: "https://github.com/DesignPipe/swift-penpot-api.git", from: "0.1.0"),
 ]
