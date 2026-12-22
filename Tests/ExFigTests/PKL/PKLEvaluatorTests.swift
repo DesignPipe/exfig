@@ -164,4 +164,19 @@ struct PKLEvaluatorTests {
             """
         )
     }
+
+    @Test("Concurrent evaluations do not use all threads of the Swift concurrency pool")
+    func evaluatesConcurrently() async throws {
+        let configPath = Self.fixturesPath.appendingPathComponent("valid-config.pkl")
+        let count = ProcessInfo.processInfo.activeProcessorCount * 2
+
+        let evaluated = try await withThrowingTaskGroup(of: Bool.self) { group in
+            for _ in 0 ..< count {
+                group.addTask { try await PKLEvaluator.evaluate(configPath: configPath).ios != nil }
+            }
+            return try await group.reduce(into: 0) { $0 += $1 ? 1 : 0 }
+        }
+
+        #expect(evaluated == count)
+    }
 }
