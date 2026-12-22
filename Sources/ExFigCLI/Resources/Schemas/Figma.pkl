@@ -3,11 +3,11 @@ module Figma
 
 import "pkl:base"
 
-/// Figma file configuration for legacy Styles API.
-/// Required for icons, images, typography, or legacy Styles API colors.
-/// Optional when using only Variables API for colors.
+/// Figma file configuration.
+/// Required for icons, images, and typography, and for color styles in `exfig download`.
+/// Optional when the config exports only colors.
 class FigmaConfig {
-  /// Figma file ID for light mode colors, icons, images, and typography.
+  /// Figma file ID for light mode icons, images, typography, and color styles.
   lightFileId: String?
 
   /// Figma file ID for dark mode.

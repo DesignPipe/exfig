@@ -45,23 +45,33 @@ ios = new iOS.iOSConfig {
   target = "MyApp"
   xcassetsPath = "./Resources/Assets.xcassets"
 
-  colors = new iOS.ColorsEntry {
-    assetsFolder = "Colors"
-    colorSwift = "./Sources/UIColor+Colors.swift"
-    swiftuiColorSwift = "./Sources/Color+Colors.swift"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      assetsFolder = "Colors"
+      colorSwift = "./Sources/UIColor+Colors.swift"
+      swiftuiColorSwift = "./Sources/Color+Colors.swift"
+    }
   }
 
-  icons = new iOS.IconsEntry {
-    assetsFolder = "Icons"
-    format = "pdf"
-    imageSwift = "./Sources/UIImage+Icons.swift"
-    swiftUIImageSwift = "./Sources/Image+Icons.swift"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      assetsFolder = "Icons"
+      format = "pdf"
+      imageSwift = "./Sources/UIImage+Icons.swift"
+      swiftUIImageSwift = "./Sources/Image+Icons.swift"
+    }
   }
 
-  images = new iOS.ImagesEntry {
-    assetsFolder = "Images"
-    scales = new Listing { 1; 2; 3 }
-    imageSwift = "./Sources/UIImage+Images.swift"
+  images = new Listing {
+    new iOS.ImagesEntry {
+      assetsFolder = "Images"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      imageSwift = "./Sources/UIImage+Images.swift"
+    }
   }
 
   typography = new iOS.Typography {

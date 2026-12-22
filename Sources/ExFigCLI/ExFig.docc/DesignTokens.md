@@ -93,7 +93,9 @@ Colors entries support `tokensFile` to import from a local file instead of fetch
 ```pkl
 colors = new Listing {
   new iOS.ColorsEntry {
-    tokensFile = "./design-tokens/colors.tokens.json"
+    tokensFile = new Common.TokensFile {
+      path = "./design-tokens/colors.tokens.json"
+    }
     // ... output settings
   }
 }

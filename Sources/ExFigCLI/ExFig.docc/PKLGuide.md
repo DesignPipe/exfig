@@ -45,17 +45,7 @@ Create `exfig.pkl` in your project root:
 ```pkl showLineNumbers
 amends "exfig:/ExFig.pkl"
 
-import "exfig:/Common.pkl"
 import "exfig:/iOS.pkl"
-
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
-    tokensFileId = "YOUR_FIGMA_FILE_ID"
-    tokensCollectionName = "Design Tokens"
-    lightModeName = "Light"
-    darkModeName = "Dark"
-  }
-}
 
 ios = new iOS.iOSConfig {
   xcodeprojPath = "MyApp.xcodeproj"
@@ -63,12 +53,18 @@ ios = new iOS.iOSConfig {
   xcassetsPath = "MyApp/Resources/Assets.xcassets"
   xcassetsInMainBundle = true
 
-  colors = new iOS.ColorsEntry {
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
-    colorSwift = "MyApp/Generated/UIColor+Generated.swift"
-    swiftuiColorSwift = "MyApp/Generated/Color+Generated.swift"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+      colorSwift = "MyApp/Generated/UIColor+Generated.swift"
+      swiftuiColorSwift = "MyApp/Generated/Color+Generated.swift"
+    }
   }
 }
 ```
@@ -104,7 +100,7 @@ import "exfig:/Figma.pkl"
 figma = new Figma.FigmaConfig {
   lightFileId = "YOUR_DESIGN_SYSTEM_FILE"
   darkFileId = "YOUR_DESIGN_SYSTEM_DARK_FILE"
-  timeout = 60
+  timeout = 60.0
 }
 
 common = new Common.CommonConfig {
@@ -141,24 +137,35 @@ ios = new iOS.iOSConfig {
   xcassetsPath = "ProjectA/Assets.xcassets"
   xcassetsInMainBundle = true
 
-  colors = new iOS.ColorsEntry {
-    // Source comes from common.variablesColors (inherited from base.pkl)
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
-    colorSwift = "ProjectA/Generated/UIColor+Colors.swift"
-    swiftuiColorSwift = "ProjectA/Generated/Color+Colors.swift"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      // common.variablesColors comes from base.pkl
+      tokensFileId = module.common.variablesColors.tokensFileId
+      tokensCollectionName = module.common.variablesColors.tokensCollectionName
+      lightModeName = module.common.variablesColors.lightModeName
+      darkModeName = module.common.variablesColors.darkModeName
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+      colorSwift = "ProjectA/Generated/UIColor+Colors.swift"
+      swiftuiColorSwift = "ProjectA/Generated/Color+Colors.swift"
+    }
   }
 
-  icons = new iOS.IconsEntry {
-    // figmaFrameName comes from common.icons (inherited from base.pkl)
-    format = "pdf"
-    assetsFolder = "Icons"
-    nameStyle = "camelCase"
-    renderMode = "template"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      // figmaFrameName comes from common.icons (inherited from base.pkl)
+      format = "pdf"
+      assetsFolder = "Icons"
+      nameStyle = "camelCase"
+      renderMode = "template"
+    }
   }
 }
 ```
+
+The project config inherits `common`, but a colors entry does not inherit its source.
+The entry refers to the values of `common.variablesColors` through `module.common`.
 
 ## Platform Configurations
 
@@ -179,44 +186,54 @@ ios = new iOS.iOSConfig {
   templatesPath = "Templates/"          // Custom Stencil templates
 
   // Colors
-  colors = new iOS.ColorsEntry {
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
-    groupUsingNamespace = false
-    colorSwift = "Generated/UIColor+Colors.swift"
-    swiftuiColorSwift = "Generated/Color+Colors.swift"
-    syncCodeSyntax = true
-    codeSyntaxTemplate = "Color.{name}"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+      groupUsingNamespace = false
+      colorSwift = "Generated/UIColor+Colors.swift"
+      swiftuiColorSwift = "Generated/Color+Colors.swift"
+      syncCodeSyntax = true
+      codeSyntaxTemplate = "Color.{name}"
+    }
   }
 
   // Icons
-  icons = new iOS.IconsEntry {
-    figmaFrameName = "Icons"
-    format = "pdf"                       // "pdf" | "svg"
-    assetsFolder = "Icons"
-    nameStyle = "camelCase"
-    imageSwift = "Generated/UIImage+Icons.swift"
-    swiftUIImageSwift = "Generated/Image+Icons.swift"
-    codeConnectSwift = "Generated/Icons.figma.swift"
-    renderMode = "template"              // "default" | "original" | "template"
-    preservesVectorRepresentation = new Listing { "icon-chevron" }
+  icons = new Listing {
+    new iOS.IconsEntry {
+      figmaFrameName = "Icons"
+      format = "pdf"                       // "pdf" | "svg"
+      assetsFolder = "Icons"
+      nameStyle = "camelCase"
+      imageSwift = "Generated/UIImage+Icons.swift"
+      swiftUIImageSwift = "Generated/Image+Icons.swift"
+      codeConnectSwift = "Generated/Icons.figma.swift"
+      renderMode = "template"              // "default" | "original" | "template"
+      preservesVectorRepresentation = new Listing { "icon-chevron" }
+    }
   }
 
   // Images
-  images = new iOS.ImagesEntry {
-    figmaFrameName = "Illustrations"
-    assetsFolder = "Images"
-    nameStyle = "camelCase"
-    scales = new Listing { 1; 2; 3 }
-    sourceFormat = "svg"                 // "png" | "svg"
-    outputFormat = "heic"                // "png" | "heic"
-    heicOptions = new iOS.HeicOptions {
-      encoding = "lossy"                 // "lossy" | "lossless"
-      quality = 90
+  images = new Listing {
+    new iOS.ImagesEntry {
+      figmaFrameName = "Illustrations"
+      assetsFolder = "Images"
+      nameStyle = "camelCase"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      sourceFormat = "svg"                 // "png" | "svg"
+      outputFormat = "heic"                // "png" | "heic"
+      heicOptions = new iOS.HeicOptions {
+        encoding = "lossy"                 // "lossy" | "lossless"
+        quality = 90
+      }
+      imageSwift = "Generated/UIImage+Images.swift"
+      swiftUIImageSwift = "Generated/Image+Images.swift"
     }
-    imageSwift = "Generated/UIImage+Images.swift"
-    swiftUIImageSwift = "Generated/Image+Images.swift"
   }
 
   // Typography
@@ -244,47 +261,57 @@ android = new Android.AndroidConfig {
   templatesPath = "Templates/"
 
   // Colors
-  colors = new Android.ColorsEntry {
-    xmlOutputFileName = "figma_colors.xml"
-    xmlDisabled = false                  // Skip XML for Compose-only
-    composePackageName = "com.example.app.ui.theme"
-    colorKotlin = "app/src/main/kotlin/ui/theme/Colors.kt"
-    themeAttributes = new Android.ThemeAttributes {
-      enabled = true
-      themeName = "Theme.MyApp"
-      attrsFile = "values/attrs.xml"
-      stylesFile = "values/styles.xml"
-      stylesNightFile = "values-night/styles.xml"
-      nameTransform = new Android.NameTransform {
-        style = "PascalCase"
-        prefix = "color"
-        stripPrefixes = new Listing { "bg"; "text" }
+  colors = new Listing {
+    new Android.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      xmlOutputFileName = "figma_colors.xml"
+      xmlDisabled = false                  // Skip XML for Compose-only
+      composePackageName = "com.example.app.ui.theme"
+      colorKotlin = "app/src/main/kotlin/ui/theme/Colors.kt"
+      themeAttributes = new Android.ThemeAttributes {
+        enabled = true
+        themeName = "Theme.MyApp"
+        attrsFile = "values/attrs.xml"
+        stylesFile = "values/styles.xml"
+        stylesNightFile = "values-night/styles.xml"
+        nameTransform = new Android.NameTransform {
+          style = "PascalCase"
+          prefix = "color"
+          stripPrefixes = new Listing { "bg"; "text" }
+        }
       }
     }
   }
 
   // Icons
-  icons = new Android.IconsEntry {
-    figmaFrameName = "Icons"
-    output = "app/src/main/res/drawable"
-    composePackageName = "com.example.app.ui.icons"
-    composeFormat = "imageVector"        // "resourceReference" | "imageVector"
-    composeExtensionTarget = "AppIcons"
-    nameStyle = "snake_case"
-    pathPrecision = 4                    // 1-6, default 4
-    strictPathValidation = true
+  icons = new Listing {
+    new Android.IconsEntry {
+      figmaFrameName = "Icons"
+      output = "app/src/main/res/drawable"
+      composePackageName = "com.example.app.ui.icons"
+      composeFormat = "imageVector"        // "resourceReference" | "imageVector"
+      composeExtensionTarget = "AppIcons"
+      nameStyle = "snake_case"
+      pathPrecision = 4                    // 1-6, default 4
+      strictPathValidation = true
+    }
   }
 
   // Images
-  images = new Android.ImagesEntry {
-    figmaFrameName = "Illustrations"
-    output = "app/src/main/res/drawable"
-    format = "webp"                      // "svg" | "png" | "webp"
-    scales = new Listing { 1; 1.5; 2; 3; 4 }
-    sourceFormat = "svg"
-    webpOptions = new Android.WebpOptions {
-      encoding = "lossy"
-      quality = 85
+  images = new Listing {
+    new Android.ImagesEntry {
+      figmaFrameName = "Illustrations"
+      output = "app/src/main/res/drawable"
+      format = "webp"                      // "svg" | "png" | "webp"
+      scales = new Listing { 1.0; 1.5; 2.0; 3.0; 4.0 }
+      sourceFormat = "svg"
+      webpOptions = new Common.WebpOptions {
+        encoding = "lossy"
+        quality = 85
+      }
     }
   }
 
@@ -307,30 +334,40 @@ flutter = new Flutter.FlutterConfig {
   templatesPath = "Templates/"
 
   // Colors
-  colors = new Flutter.ColorsEntry {
-    output = "lib/generated/colors.dart"
-    className = "AppColors"
+  colors = new Listing {
+    new Flutter.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      output = "lib/generated/colors.dart"
+      className = "AppColors"
+    }
   }
 
   // Icons
-  icons = new Flutter.IconsEntry {
-    figmaFrameName = "Icons"
-    output = "assets/icons"
-    dartFile = "lib/generated/icons.dart"
-    className = "AppIcons"
-    nameStyle = "camelCase"
+  icons = new Listing {
+    new Flutter.IconsEntry {
+      figmaFrameName = "Icons"
+      output = "assets/icons"
+      dartFile = "lib/generated/icons.dart"
+      className = "AppIcons"
+      nameStyle = "camelCase"
+    }
   }
 
   // Images
-  images = new Flutter.ImagesEntry {
-    figmaFrameName = "Illustrations"
-    output = "assets/images"
-    dartFile = "lib/generated/images.dart"
-    className = "AppImages"
-    scales = new Listing { 1; 2; 3 }
-    format = "webp"                      // "svg" | "png" | "webp"
-    sourceFormat = "svg"
-    nameStyle = "camelCase"
+  images = new Listing {
+    new Flutter.ImagesEntry {
+      figmaFrameName = "Illustrations"
+      output = "assets/images"
+      dartFile = "lib/generated/images.dart"
+      className = "AppImages"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      format = "webp"                      // "svg" | "png" | "webp"
+      sourceFormat = "svg"
+      nameStyle = "camelCase"
+    }
   }
 }
 ```
@@ -346,29 +383,39 @@ web = new Web.WebConfig {
   templatesPath = "Templates/"
 
   // Colors
-  colors = new Web.ColorsEntry {
-    outputDirectory = "src/generated/colors"
-    cssFileName = "colors.css"
-    tsFileName = "colors.ts"
-    jsonFileName = "colors.json"
+  colors = new Listing {
+    new Web.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      outputDirectory = "src/generated/colors"
+      cssFileName = "colors.css"
+      tsFileName = "colors.ts"
+      jsonFileName = "colors.json"
+    }
   }
 
   // Icons
-  icons = new Web.IconsEntry {
-    figmaFrameName = "Icons"
-    outputDirectory = "src/generated/icons"
-    svgDirectory = "public/icons"
-    generateReactComponents = true
-    iconSize = 24
-    nameStyle = "PascalCase"
+  icons = new Listing {
+    new Web.IconsEntry {
+      figmaFrameName = "Icons"
+      outputDirectory = "src/generated/icons"
+      svgDirectory = "public/icons"
+      generateReactComponents = true
+      iconSize = 24
+      nameStyle = "PascalCase"
+    }
   }
 
   // Images
-  images = new Web.ImagesEntry {
-    figmaFrameName = "Illustrations"
-    outputDirectory = "src/generated/images"
-    assetsDirectory = "public/images"
-    generateReactComponents = true
+  images = new Listing {
+    new Web.ImagesEntry {
+      figmaFrameName = "Illustrations"
+      outputDirectory = "src/generated/images"
+      assetsDirectory = "public/images"
+      generateReactComponents = true
+    }
   }
 }
 ```
@@ -479,7 +526,8 @@ common = new Common.CommonConfig {
     path = ".exfig-cache.json"
   }
 
-  // Shared color source for all platforms
+  // Color source for `exfig download` and the MCP server.
+  // `exfig colors` reads the source of each ColorsEntry.
   variablesColors = new Common.VariablesColors {
     tokensFileId = "YOUR_FILE_ID"
     tokensCollectionName = "Design Tokens"
@@ -503,11 +551,6 @@ common = new Common.CommonConfig {
     // suffixDarkMode = new Common.SuffixDarkMode { suffix = "-dark" }
   }
 
-  // Name processing (applies to all)
-  colors = new Common.Colors {
-    nameValidateRegexp = "^[a-z][a-zA-Z0-9]*$"
-    nameReplaceRegexp = "color-"
-  }
 }
 ```
 
@@ -521,7 +564,7 @@ figma = new Figma.FigmaConfig {
   darkFileId = "DEF456"            // Dark mode file (optional)
   lightHighContrastFileId = "GHI789"
   darkHighContrastFileId = "JKL012"
-  timeout = 60                     // Request timeout (seconds, default: 30)
+  timeout = 60.0                     // Request timeout (seconds, default: 30)
   rateLimit = 25                   // API requests per minute (default: 10)
   maxRetries = 6                   // Retry attempts for failed requests (default: 4)
   concurrentDownloads = 50         // Concurrent CDN downloads, icons/images only (default: 20)
@@ -536,12 +579,19 @@ PKL values per-run. CI-pinned values live in PKL; ad-hoc overrides go through CL
 Control how Figma names are transformed:
 
 ```pkl
-colors = new iOS.ColorsEntry {
-  // Validate names match pattern
-  nameValidateRegexp = "^(bg|text|border)-.*$"
+colors = new Listing {
+  new iOS.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
 
-  // Replace parts of names
-  nameReplaceRegexp = "^(bg|text|border)-"  // Strips prefix
+    // Validate names match pattern
+    nameValidateRegexp = "^(bg|text|border)-.*$"
+
+    // Replace parts of names
+    nameReplaceRegexp = "^(bg|text|border)-"  // Strips prefix
+  }
 }
 ```
 
@@ -590,8 +640,8 @@ Install the PKL plugin from JetBrains Marketplace.
 Use PKL's read function for environment variables:
 
 ```pkl
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
+colors = new Listing {
+  new iOS.ColorsEntry {
     tokensFileId = read("env:FIGMA_TOKENS_FILE_ID")
     // ...
   }
@@ -631,6 +681,16 @@ pkl eval --external-module-reader 'exfig=exfig read' exfig.pkl
 ### Type errors
 
 Check field names and types match the schema. Use IDE with PKL extension for real-time validation.
+
+### "Expected a float, but got an integer"
+
+Write a decimal point in the values of `timeout` and `scales`.
+PKL accepts an integer in these fields, but ExFig cannot read it:
+
+```pkl
+timeout = 60.0
+scales = new Listing { 1.0; 2.0; 3.0 }
+```
 
 ## Resources
 

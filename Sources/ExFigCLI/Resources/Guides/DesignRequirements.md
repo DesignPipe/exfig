@@ -20,17 +20,11 @@ ExFig looks for resources in specific frames. Configure frame names in your `exf
 import ".exfig/schemas/Common.pkl"
 
 common = new Common.CommonConfig {
-  colors = new Common.Colors {
-    figmaFrameName = "Colors"
-  }
   icons = new Common.Icons {
     figmaFrameName = "Icons"
   }
   images = new Common.Images {
     figmaFrameName = "Illustrations"
-  }
-  typography = new Common.Typography {
-    figmaFrameName = "Typography"
   }
 }
 ```
@@ -51,34 +45,24 @@ common = new Common.CommonConfig {
 
 ### Colors
 
-#### Using Color Styles
-
-Create color styles in Figma with descriptive names:
-
-```
-Colors frame
-├── primary
-├── secondary
-├── background/primary
-├── background/secondary
-├── text/primary
-├── text/secondary
-└── border/default
-```
-
 #### Using Figma Variables
 
-For Figma Variables API support:
+`exfig colors` reads Figma Variables.
+Put the file, the collection, and the modes in each `ColorsEntry`:
 
 ```pkl
-import ".exfig/schemas/Common.pkl"
+import ".exfig/schemas/iOS.pkl"
 
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
-    tokensFileId = "ABC123xyz"
-    tokensCollectionName = "Colors"
-    lightModeName = "Light"
-    darkModeName = "Dark"
+ios = new iOS.iOSConfig {
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "ABC123xyz"
+      tokensCollectionName = "Colors"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+    }
   }
 }
 ```
@@ -95,6 +79,21 @@ Colors collection
     ├── primary: #0A84FF
     ├── background: #000000
     └── text: #FFFFFF
+```
+
+#### Using Color Styles
+
+`exfig colors` does not export color styles.
+`exfig download colors` exports them as design tokens from the file in `figma.lightFileId`:
+
+```
+primary
+secondary
+background/primary
+background/secondary
+text/primary
+text/secondary
+border/default
 ```
 
 #### Naming Guidelines
@@ -163,8 +162,7 @@ import ".exfig/schemas/Common.pkl"
 
 common = new Common.CommonConfig {
   icons = new Common.Icons {
-    useSingleFile = true
-    darkModeSuffix = "_dark"
+    suffixDarkMode = new Common.SuffixDarkMode { suffix = "_dark" }
   }
 }
 ```

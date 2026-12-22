@@ -25,19 +25,26 @@ ios = new iOS.iOSConfig {
   target = "MyApp"
   xcassetsPath = "./Resources/Assets.xcassets"
 
-  colors = new iOS.ColorsEntry {
-    // Folder name in Assets.xcassets
-    assetsFolder = "Colors"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
 
-    // Naming style: camelCase, snake_case, PascalCase, kebab-case, SCREAMING_SNAKE_CASE
-    nameStyle = "camelCase"
+      // Folder name in Assets.xcassets
+      assetsFolder = "Colors"
 
-    // Group colors in subfolders by prefix (e.g., text/primary -> text/primary.colorset)
-    groupUsingNamespace = true
+      // Naming style: camelCase, snake_case, PascalCase, kebab-case, SCREAMING_SNAKE_CASE
+      nameStyle = "camelCase"
 
-    // Swift file paths (optional)
-    colorSwift = "./Sources/Generated/UIColor+Colors.swift"
-    swiftuiColorSwift = "./Sources/Generated/Color+Colors.swift"
+      // Group colors in subfolders by prefix (e.g., text/primary -> text/primary.colorset)
+      groupUsingNamespace = true
+
+      // Swift file paths (optional)
+      colorSwift = "./Sources/Generated/UIColor+Colors.swift"
+      swiftuiColorSwift = "./Sources/Generated/Color+Colors.swift"
+    }
   }
 }
 ```
@@ -46,10 +53,11 @@ ios = new iOS.iOSConfig {
 
 ### 1. Design in Figma
 
-Create color styles or variables in a frame named "Colors":
+Create color variables in a collection.
+Add one mode for each appearance:
 
 ```
-Colors frame
+Design Tokens collection (modes: Light, Dark)
 ├── primary
 ├── secondary
 ├── text/primary
@@ -213,30 +221,18 @@ struct ContentView: View {
 
 ## Dark Mode Support
 
-### Separate Files
+Set `darkModeName` in the colors entry.
+ExFig writes one Color Set with light and dark appearances.
 
 ```pkl
-import ".exfig/schemas/Figma.pkl"
-
-figma = new Figma.FigmaConfig {
-  lightFileId = "abc123"
-  darkFileId = "def456"
-}
-```
-
-Create matching color styles in both files. ExFig merges them into a single Color Set with light and dark appearances.
-
-### Using Figma Variables
-
-```pkl
-import ".exfig/schemas/Common.pkl"
-
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
+colors = new Listing {
+  new iOS.ColorsEntry {
     tokensFileId = "ABC123xyz"
     tokensCollectionName = "Colors"
     lightModeName = "Light"
     darkModeName = "Dark"
+    assetsFolder = "Colors"
+    nameStyle = "camelCase"
   }
 }
 ```
@@ -257,10 +253,16 @@ When `assetsFolderProvidesNamespace = true`, the assets folder itself gets `prov
 `Contents.json`. Colors are then accessed with the folder prefix:
 
 ```pkl
-colors = new iOS.ColorsEntry {
-  assetsFolder = "MyColors"
-  assetsFolderProvidesNamespace = true
-  // ...
+colors = new Listing {
+  new iOS.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    assetsFolder = "MyColors"
+    assetsFolderProvidesNamespace = true
+    // ...
+  }
 }
 ```
 

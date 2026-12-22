@@ -165,11 +165,11 @@ public enum ColorsConfigError: LocalizedError, Equatable {
     public var recoverySuggestion: String? {
         switch self {
         case .missingTokensFileId:
-            "Add 'tokensFileId' to your colors entry, or set common.variablesColors"
+            "Add 'tokensFileId' to your colors entry"
         case .missingTokensCollectionName:
-            "Add 'tokensCollectionName' to your colors entry, or set common.variablesColors"
+            "Add 'tokensCollectionName' to your colors entry"
         case .missingLightModeName:
-            "Add 'lightModeName' to your colors entry, or set common.variablesColors"
+            "Add 'lightModeName' to your colors entry"
         case .missingPenpotSource:
             "Add 'penpotSource { fileId = \"...\" }' to your colors entry"
         case let .unsupportedSourceKind(kind):

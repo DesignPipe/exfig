@@ -21,7 +21,7 @@ ios {
       figmaFrameName = "Illustrations"
       assetsFolder = "Illustrations"
       sourceFormat = "svg"   // Fetch SVG, rasterize locally to PNG
-      scales = new Listing { 1; 2; 3 }
+      scales = new Listing { 1.0; 2.0; 3.0 }
     }
   }
 }

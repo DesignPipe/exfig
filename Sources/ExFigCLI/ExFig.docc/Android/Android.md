@@ -45,20 +45,30 @@ android = new Android.AndroidConfig {
   mainSrc = "./app/src/main/java"
   resourcePackage = "com.example.app"
 
-  colors = new Android.ColorsEntry {
-    xmlOutputFileName = "colors.xml"
-    composePackageName = "com.example.app.ui.theme"
+  colors = new Listing {
+    new Android.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      xmlOutputFileName = "colors.xml"
+      composePackageName = "com.example.app.ui.theme"
+    }
   }
 
-  icons = new Android.IconsEntry {
-    output = "exfig-icons"
-    composePackageName = "com.example.app.ui.icons"
+  icons = new Listing {
+    new Android.IconsEntry {
+      output = "exfig-icons"
+      composePackageName = "com.example.app.ui.icons"
+    }
   }
 
-  images = new Android.ImagesEntry {
-    output = "exfig-images"
-    format = "webp"
-    scales = new Listing { 1; 1.5; 2; 3; 4 }
+  images = new Listing {
+    new Android.ImagesEntry {
+      output = "exfig-images"
+      format = "webp"
+      scales = new Listing { 1.0; 1.5; 2.0; 3.0; 4.0 }
+    }
   }
 
   typography = new Android.Typography {

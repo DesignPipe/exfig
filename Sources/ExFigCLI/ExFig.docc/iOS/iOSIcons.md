@@ -25,25 +25,27 @@ ios = new iOS.iOSConfig {
   target = "MyApp"
   xcassetsPath = "./Resources/Assets.xcassets"
 
-  icons = new iOS.IconsEntry {
-    // Folder name in Assets.xcassets
-    assetsFolder = "Icons"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      // Folder name in Assets.xcassets
+      assetsFolder = "Icons"
 
-    // Naming style: camelCase, snake_case, PascalCase, kebab-case, SCREAMING_SNAKE_CASE
-    nameStyle = "camelCase"
+      // Naming style: camelCase, snake_case, PascalCase, kebab-case, SCREAMING_SNAKE_CASE
+      nameStyle = "camelCase"
 
-    // Icon format: pdf or svg
-    format = "pdf"
+      // Icon format: pdf or svg
+      format = "pdf"
 
-    // Preserve vector data for scaling
-    preservesVectorRepresentation = new Listing {
-      "ic24TabBarMain"
-      "ic24TabBarEvents"
+      // Preserve vector data for scaling
+      preservesVectorRepresentation = new Listing {
+        "ic24TabBarMain"
+        "ic24TabBarEvents"
+      }
+
+      // Swift file paths (optional)
+      imageSwift = "./Sources/Generated/UIImage+Icons.swift"
+      swiftUIImageSwift = "./Sources/Generated/Image+Icons.swift"
     }
-
-    // Swift file paths (optional)
-    imageSwift = "./Sources/Generated/UIImage+Icons.swift"
-    swiftUIImageSwift = "./Sources/Generated/Image+Icons.swift"
   }
 }
 ```
@@ -215,8 +217,10 @@ Image.ic24Close
 
 ```pkl
 ios = new iOS.iOSConfig {
-  icons = new iOS.IconsEntry {
-    format = "pdf"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      format = "pdf"
+    }
   }
 }
 ```
@@ -231,8 +235,10 @@ ios = new iOS.iOSConfig {
 
 ```pkl
 ios = new iOS.iOSConfig {
-  icons = new iOS.IconsEntry {
-    format = "svg"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      format = "svg"
+    }
   }
 }
 ```
@@ -249,8 +255,10 @@ ios = new iOS.iOSConfig {
 
 ```pkl
 ios = new iOS.iOSConfig {
-  icons = new iOS.IconsEntry {
-    renderMode = "template"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      renderMode = "template"
+    }
   }
 }
 ```
@@ -261,8 +269,10 @@ Icons are tinted with the current tint color. Best for monochrome UI icons.
 
 ```pkl
 ios = new iOS.iOSConfig {
-  icons = new iOS.IconsEntry {
-    renderMode = "original"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      renderMode = "original"
+    }
   }
 }
 ```

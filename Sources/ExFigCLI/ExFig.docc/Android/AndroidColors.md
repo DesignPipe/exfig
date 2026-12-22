@@ -25,16 +25,23 @@ android = new Android.AndroidConfig {
   mainSrc = "./app/src/main/java"
   resourcePackage = "com.example.app"
 
-  colors = new Android.ColorsEntry {
-    // Output filename
-    xmlOutputFileName = "colors.xml"
+  colors = new Listing {
+    new Android.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
 
-    // Jetpack Compose package name (optional)
-    composePackageName = "com.example.app.ui.theme"
+      // Output filename
+      xmlOutputFileName = "colors.xml"
 
-    // Custom output path for Colors.kt file (optional)
-    // When set, overrides the automatic path computed from mainSrc + composePackageName
-    colorKotlin = "./app/src/main/java/com/example/app/ui/theme/Ds3Colors.kt"
+      // Jetpack Compose package name (optional)
+      composePackageName = "com.example.app.ui.theme"
+
+      // Custom output path for Colors.kt file (optional)
+      // When set, overrides the automatic path computed from mainSrc + composePackageName
+      colorKotlin = "./app/src/main/java/com/example/app/ui/theme/Ds3Colors.kt"
+    }
   }
 }
 ```
@@ -43,10 +50,11 @@ android = new Android.AndroidConfig {
 
 ### 1. Design in Figma
 
-Create color styles in a frame named "Colors":
+Create color variables in a collection.
+Add one mode for each appearance:
 
 ```
-Colors frame
+Design Tokens collection (modes: Light, Dark)
 ├── primary
 ├── secondary
 ├── text/primary
@@ -184,39 +192,22 @@ fun MyScreen() {
 
 ## Dark Mode Support
 
-### Separate Files
-
-```pkl
-import ".exfig/schemas/Figma.pkl"
-
-figma = new Figma.FigmaConfig {
-  lightFileId = "abc123"
-  darkFileId = "def456"
-}
-```
-
-ExFig creates:
+Set `darkModeName` in the colors entry.
+ExFig writes two files:
 
 - `res/values/colors.xml` - Light mode colors
 - `res/values-night/colors.xml` - Dark mode colors
 
-### Single File Mode
-
 ```pkl
-import ".exfig/schemas/Common.pkl"
-
-common = new Common.CommonConfig {
-  colors = new Common.Colors {
-    suffixDarkMode = new Common.SuffixDarkMode { suffix = "_dark" }
+colors = new Listing {
+  new Android.ColorsEntry {
+    tokensFileId = "ABC123xyz"
+    tokensCollectionName = "Colors"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    xmlOutputFileName = "colors.xml"
   }
 }
-```
-
-Figma naming:
-
-```
-primary
-primary_dark
 ```
 
 ## Color Format

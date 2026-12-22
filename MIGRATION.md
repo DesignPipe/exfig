@@ -93,7 +93,7 @@ figma = new Figma.FigmaConfig {
   darkFileId = "KfF6DnJTWHGZzC912345"
   lightHighContrastFileId = "KfF6DnJTWHGZzC912345"
   darkHighContrastFileId = "KfF6DnJTWHGZzC912345"
-  timeout = 60
+  timeout = 60.0
 }
 ```
 
@@ -139,8 +139,7 @@ common = new Common.CommonConfig {
   colors = new Common.Colors {
     nameValidateRegexp = "^([a-zA-Z_]+)$"
     nameReplaceRegexp = "color_$1"
-    useSingleFile = true
-    darkModeSuffix = "_dark"
+    suffixDarkMode = new Common.SuffixDarkMode { suffix = "_dark" }
   }
   icons = new Common.Icons {
     figmaFrameName = "Icons"
@@ -161,9 +160,12 @@ common = new Common.CommonConfig {
 
 Note: In PKL strings, backslashes must be escaped (`\\d` instead of `\d`). YAML single-quoted strings preserved backslashes literally.
 
+`suffixDarkMode` replaces `useSingleFile` and `darkModeSuffix`.
+
 #### Variables Colors (Figma Variables API)
 
-If you use `variablesColors` instead of `colors`:
+`exfig colors` does not read `common.colors` and `common.variablesColors`.
+Move the source of the colors to each `ColorsEntry` of the platform:
 
 **YAML:**
 
@@ -182,8 +184,8 @@ common:
 **PKL:**
 
 ```pkl
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
+colors = new Listing {
+  new iOS.ColorsEntry {
     tokensFileId = "shPilWnVdJfo10YF12345"
     tokensCollectionName = "Base collection"
     lightModeName = "Light"
@@ -191,9 +193,12 @@ common = new Common.CommonConfig {
     lightHCModeName = "Contrast Light"
     darkHCModeName = "Contrast Dark"
     primitivesModeName = "Collection_1"
+    // ... output settings
   }
 }
 ```
+
+Keep `common.colors` or `common.variablesColors` only if you use the `exfig download` commands or the MCP server.
 
 ### 4. Migrate the iOS section
 
@@ -253,37 +258,47 @@ ios = new iOS.iOSConfig {
   xcassetsInSwiftPackage = false
   addObjcAttribute = false
 
-  colors = new iOS.ColorsEntry {
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
-    colorSwift = "./Sources/UIColor+extension.swift"
-    swiftuiColorSwift = "./Source/Color+extension.swift"
-    groupUsingNamespace = true
-    syncCodeSyntax = true
-    codeSyntaxTemplate = "Color.{name}"
-  }
-
-  icons = new iOS.IconsEntry {
-    format = "pdf"
-    assetsFolder = "Icons"
-    nameStyle = "camelCase"
-    preservesVectorRepresentation = new Listing {
-      "ic24TabBarMain"
-      "ic24TabBarEvents"
-      "ic24TabBarProfile"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+      colorSwift = "./Sources/UIColor+extension.swift"
+      swiftuiColorSwift = "./Source/Color+extension.swift"
+      groupUsingNamespace = true
+      syncCodeSyntax = true
+      codeSyntaxTemplate = "Color.{name}"
     }
-    swiftUIImageSwift = "./Source/Image+extension_icons.swift"
-    imageSwift = "./Example/Source/UIImage+extension_icons.swift"
-    renderMode = "default"
   }
 
-  images = new iOS.ImagesEntry {
-    assetsFolder = "Illustrations"
-    nameStyle = "camelCase"
-    scales = new Listing { 1; 2; 3 }
-    swiftUIImageSwift = "./Source/Image+extension_illustrations.swift"
-    imageSwift = "./Example/Source/UIImage+extension_illustrations.swift"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      format = "pdf"
+      assetsFolder = "Icons"
+      nameStyle = "camelCase"
+      preservesVectorRepresentation = new Listing {
+        "ic24TabBarMain"
+        "ic24TabBarEvents"
+        "ic24TabBarProfile"
+      }
+      swiftUIImageSwift = "./Source/Image+extension_icons.swift"
+      imageSwift = "./Example/Source/UIImage+extension_icons.swift"
+      renderMode = "default"
+    }
+  }
+
+  images = new Listing {
+    new iOS.ImagesEntry {
+      assetsFolder = "Illustrations"
+      nameStyle = "camelCase"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      swiftUIImageSwift = "./Source/Image+extension_illustrations.swift"
+      imageSwift = "./Example/Source/UIImage+extension_illustrations.swift"
+    }
   }
 
   typography = new iOS.Typography {
@@ -350,39 +365,49 @@ android = new Android.AndroidConfig {
   resourcePackage = "com.example"
   mainSrc = "./main/src/java"
 
-  colors = new Android.ColorsEntry {
-    composePackageName = "com.example"
-    xmlOutputFileName = "colors.xml"
-    themeAttributes = new Android.ThemeAttributes {
-      enabled = true
-      attrsFile = "../../../values/attrs.xml"
-      stylesFile = "../../../values/styles.xml"
-      stylesNightFile = "../../../values-night/styles.xml"
-      themeName = "Theme.MyApp.Main"
-      nameTransform = new Android.NameTransform {
-        style = "PascalCase"
-        prefix = "color"
-        stripPrefixes = new Listing {
-          "extensions_"
-          "information_"
+  colors = new Listing {
+    new Android.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      composePackageName = "com.example"
+      xmlOutputFileName = "colors.xml"
+      themeAttributes = new Android.ThemeAttributes {
+        enabled = true
+        attrsFile = "../../../values/attrs.xml"
+        stylesFile = "../../../values/styles.xml"
+        stylesNightFile = "../../../values-night/styles.xml"
+        themeName = "Theme.MyApp.Main"
+        nameTransform = new Android.NameTransform {
+          style = "PascalCase"
+          prefix = "color"
+          stripPrefixes = new Listing {
+            "extensions_"
+            "information_"
+          }
         }
       }
     }
   }
 
-  icons = new Android.IconsEntry {
-    output = "figma-import-icons"
-    composePackageName = "com.example"
-    composeFormat = "resourceReference"
+  icons = new Listing {
+    new Android.IconsEntry {
+      output = "figma-import-icons"
+      composePackageName = "com.example"
+      composeFormat = "resourceReference"
+    }
   }
 
-  images = new Android.ImagesEntry {
-    format = "webp"
-    output = "figma-import-images"
-    scales = new Listing { 1; 2; 3 }
-    webpOptions = new Common.WebpOptions {
-      encoding = "lossy"
-      quality = 90
+  images = new Listing {
+    new Android.ImagesEntry {
+      format = "webp"
+      output = "figma-import-images"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      webpOptions = new Common.WebpOptions {
+        encoding = "lossy"
+        quality = 90
+      }
     }
   }
 
@@ -430,28 +455,38 @@ flutter:
 flutter = new Flutter.FlutterConfig {
   output = "./lib/generated"
 
-  colors = new Flutter.ColorsEntry {
-    output = "app_colors.dart"
-    className = "AppColors"
+  colors = new Listing {
+    new Flutter.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      output = "app_colors.dart"
+      className = "AppColors"
+    }
   }
 
-  icons = new Flutter.IconsEntry {
-    output = "assets/icons"
-    dartFile = "app_icons.dart"
-    className = "AppIcons"
+  icons = new Listing {
+    new Flutter.IconsEntry {
+      output = "assets/icons"
+      dartFile = "app_icons.dart"
+      className = "AppIcons"
+    }
   }
 
-  images = new Flutter.ImagesEntry {
-    output = "assets/images"
-    dartFile = "app_images.dart"
-    className = "AppImages"
-    format = "png"
-    scales = new Listing { 1; 2; 3 }
-    // WebP options (uncomment if format = "webp")
-    // webpOptions = new Common.WebpOptions {
-    //   encoding = "lossy"
-    //   quality = 90
-    // }
+  images = new Listing {
+    new Flutter.ImagesEntry {
+      output = "assets/images"
+      dartFile = "app_images.dart"
+      className = "AppImages"
+      format = "png"
+      scales = new Listing { 1.0; 2.0; 3.0 }
+      // WebP options (uncomment if format = "webp")
+      // webpOptions = new Common.WebpOptions {
+      //   encoding = "lossy"
+      //   quality = 90
+      // }
+    }
   }
 }
 ```
@@ -484,23 +519,33 @@ web:
 web = new Web.WebConfig {
   output = "./src/generated"
 
-  colors = new Web.ColorsEntry {
-    cssFileName = "theme.css"
-    tsFileName = "variables.ts"
-    jsonFileName = "tokens.json"
+  colors = new Listing {
+    new Web.ColorsEntry {
+      tokensFileId = "YOUR_TOKENS_FILE_ID"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      cssFileName = "theme.css"
+      tsFileName = "variables.ts"
+      jsonFileName = "tokens.json"
+    }
   }
 
-  icons = new Web.IconsEntry {
-    outputDirectory = "./src/icons"
-    svgDirectory = "assets/icons"
-    generateReactComponents = true
-    iconSize = 24
+  icons = new Listing {
+    new Web.IconsEntry {
+      outputDirectory = "./src/icons"
+      svgDirectory = "assets/icons"
+      generateReactComponents = true
+      iconSize = 24
+    }
   }
 
-  images = new Web.ImagesEntry {
-    outputDirectory = "./src/images"
-    assetsDirectory = "assets/images"
-    generateReactComponents = true
+  images = new Listing {
+    new Web.ImagesEntry {
+      outputDirectory = "./src/images"
+      assetsDirectory = "assets/images"
+      generateReactComponents = true
+    }
   }
 }
 ```
@@ -620,7 +665,7 @@ import ".exfig/schemas/Common.pkl"
 figma = new Figma.FigmaConfig {
   lightFileId = "design-system-light"
   darkFileId = "design-system-dark"
-  timeout = 60
+  timeout = 60.0
 }
 
 common = new Common.CommonConfig {
@@ -652,19 +697,27 @@ ios = new iOS.iOSConfig {
   xcassetsPath = "ProjectA/Assets.xcassets"
   xcassetsInMainBundle = true
 
-  colors = new iOS.ColorsEntry {
-    // Source comes from common.variablesColors (inherited from base.pkl)
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
-    colorSwift = "ProjectA/Generated/UIColor+Colors.swift"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      // common.variablesColors comes from base.pkl
+      tokensFileId = module.common.variablesColors.tokensFileId
+      tokensCollectionName = module.common.variablesColors.tokensCollectionName
+      lightModeName = module.common.variablesColors.lightModeName
+      darkModeName = module.common.variablesColors.darkModeName
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+      colorSwift = "ProjectA/Generated/UIColor+Colors.swift"
+    }
   }
 
-  icons = new iOS.IconsEntry {
-    // figmaFrameName comes from common.icons (inherited from base.pkl)
-    format = "pdf"
-    assetsFolder = "Icons"
-    nameStyle = "camelCase"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      // figmaFrameName comes from common.icons (inherited from base.pkl)
+      format = "pdf"
+      assetsFolder = "Icons"
+      nameStyle = "camelCase"
+    }
   }
 }
 ```
@@ -785,13 +838,14 @@ colors = new Listing {
   new iOS.ColorsEntry { ... }
 }
 
-// Also correct — PKL shorthand for single element
-colors = new iOS.ColorsEntry { ... }
+// Wrong — PKL reports: Expected value of type `Listing`
+// colors = new iOS.ColorsEntry { ... }
 ```
 
 ### 2. Colors validation at export time
 
-`tokensFileId`, `tokensCollectionName`, and `lightModeName` are now validated at export time. If these fields are missing and `common.variablesColors` is not set, export will fail with a clear error message instead of silently sending empty strings to the Figma API.
+`tokensFileId`, `tokensCollectionName`, and `lightModeName` are now validated at export time. If an entry with a Figma source does not have these fields, the export stops with a clear error message.
+The export does not read `common.variablesColors`.
 
 ### 3. New naming styles
 
@@ -811,16 +865,20 @@ nameStyle = "kebab-case"
 
 ```pkl
 // Android
-images = new Android.ImagesEntry {
-  output = "figma-import-images"
-  format = "webp"
-  nameStyle = "camelCase"  // optional, defaults to snake_case
+images = new Listing {
+  new Android.ImagesEntry {
+    output = "figma-import-images"
+    format = "webp"
+    nameStyle = "camelCase"  // optional, defaults to snake_case
+  }
 }
 
 // Web
-images = new Web.ImagesEntry {
-  outputDirectory = "./src/images"
-  nameStyle = "kebab-case"  // optional, defaults to snake_case
+images = new Listing {
+  new Web.ImagesEntry {
+    outputDirectory = "./src/images"
+    nameStyle = "kebab-case"  // optional, defaults to snake_case
+  }
 }
 ```
 
@@ -857,11 +915,13 @@ ios:
 **After (PKL):**
 
 ```pkl
-images = new iOS.ImagesEntry {
-  outputFormat = "heic"
-  heicOptions = new iOS.HeicOptions {
-    encoding = "lossy"
-    quality = 80
+images = new Listing {
+  new iOS.ImagesEntry {
+    outputFormat = "heic"
+    heicOptions = new iOS.HeicOptions {
+      encoding = "lossy"
+      quality = 80
+    }
   }
 }
 ```

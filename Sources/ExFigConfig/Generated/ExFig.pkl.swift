@@ -45,8 +45,8 @@ extension ExFig {
         public static let registeredIdentifier: String = "ExFig"
 
         /// Figma file configuration.
-        /// Required for icons, images, typography, or legacy Styles API colors.
-        /// Optional when using only Variables API for colors.
+        /// Required for icons, images, and typography, and for color styles in `exfig download`.
+        /// Optional when the config exports only colors.
         public var figma: Figma.FigmaConfig?
 
         /// Common settings shared across all platforms.

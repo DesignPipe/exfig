@@ -63,7 +63,7 @@ figma:
 ```pkl
 figma = new Figma.FigmaConfig {
   lightFileId = "abc123"
-  timeout = 60
+  timeout = 60.0
 }
 ```
 
@@ -78,6 +78,7 @@ common:
   variablesColors:
     tokensFileId: "file123"
     tokensCollectionName: "Tokens"
+    lightModeName: "Light"
 ```
 
 **PKL:**
@@ -90,6 +91,7 @@ common = new Common.CommonConfig {
   variablesColors = new Common.VariablesColors {
     tokensFileId = "file123"
     tokensCollectionName = "Tokens"
+    lightModeName = "Light"
   }
 }
 ```
@@ -101,9 +103,13 @@ common = new Common.CommonConfig {
 ios:
   colors:
     - tokensFileId: "file1"
+      tokensCollectionName: "Tokens"
+      lightModeName: "Light"
       useColorAssets: true
       assetsFolder: "Colors1"
     - tokensFileId: "file2"
+      tokensCollectionName: "Tokens"
+      lightModeName: "Light"
       useColorAssets: true
       assetsFolder: "Colors2"
 ```
@@ -114,12 +120,16 @@ ios = new iOS.iOSConfig {
   colors = new Listing {
     new iOS.ColorsEntry {
       tokensFileId = "file1"
+      tokensCollectionName = "Tokens"
+      lightModeName = "Light"
       useColorAssets = true
       assetsFolder = "Colors1"
       nameStyle = "camelCase"
     }
     new iOS.ColorsEntry {
       tokensFileId = "file2"
+      tokensCollectionName = "Tokens"
+      lightModeName = "Light"
       useColorAssets = true
       assetsFolder = "Colors2"
       nameStyle = "camelCase"
@@ -154,7 +164,7 @@ scales:
 
 **PKL:**
 ```pkl
-scales = new Listing { 1; 2; 3 }
+scales = new Listing { 1.0; 2.0; 3.0 }
 ```
 
 ### Booleans
@@ -222,6 +232,10 @@ ios = new iOS.iOSConfig {
 
 ## Complete Examples
 
+In YAML, all platforms can use the color source in `common.variablesColors`.
+In PKL, put the source in each `ColorsEntry`:
+`exfig colors` does not read `common.variablesColors`.
+
 ### iOS Colors Only
 
 **YAML:**
@@ -250,17 +264,7 @@ ios:
 ```pkl
 amends "package://github.com/DesignPipe/exfig@2.0.0#/ExFig.pkl"
 
-import "package://github.com/DesignPipe/exfig@2.0.0#/Common.pkl"
 import "package://github.com/DesignPipe/exfig@2.0.0#/iOS.pkl"
-
-common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
-    tokensFileId = "abc123"
-    tokensCollectionName = "Design Tokens"
-    lightModeName = "Light"
-    darkModeName = "Dark"
-  }
-}
 
 ios = new iOS.iOSConfig {
   xcodeprojPath = "MyApp.xcodeproj"
@@ -268,12 +272,18 @@ ios = new iOS.iOSConfig {
   xcassetsPath = "MyApp/Assets.xcassets"
   xcassetsInMainBundle = true
 
-  colors = new iOS.ColorsEntry {
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
-    colorSwift = "Generated/UIColor+Colors.swift"
-    swiftuiColorSwift = "Generated/Color+Colors.swift"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "abc123"
+      tokensCollectionName = "Design Tokens"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+      colorSwift = "Generated/UIColor+Colors.swift"
+      swiftuiColorSwift = "Generated/Color+Colors.swift"
+    }
   }
 }
 ```
@@ -334,12 +344,6 @@ figma = new Figma.FigmaConfig {
 }
 
 common = new Common.CommonConfig {
-  variablesColors = new Common.VariablesColors {
-    tokensFileId = "tokens"
-    tokensCollectionName = "Colors"
-    lightModeName = "Light"
-    darkModeName = "Dark"
-  }
   icons = new Common.Icons {
     figmaFrameName = "Icons/24"
   }
@@ -351,30 +355,46 @@ ios = new iOS.iOSConfig {
   xcassetsPath = "iOS/Assets.xcassets"
   xcassetsInMainBundle = true
 
-  colors = new iOS.ColorsEntry {
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      tokensFileId = "tokens"
+      tokensCollectionName = "Colors"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+    }
   }
 
-  icons = new iOS.IconsEntry {
-    format = "pdf"
-    assetsFolder = "Icons"
-    nameStyle = "camelCase"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      format = "pdf"
+      assetsFolder = "Icons"
+      nameStyle = "camelCase"
+    }
   }
 }
 
 android = new Android.AndroidConfig {
   mainRes = "android/app/src/main/res"
 
-  colors = new Android.ColorsEntry {
-    colorKotlin = "android/app/src/main/kotlin/Colors.kt"
-    composePackageName = "com.example.app"
+  colors = new Listing {
+    new Android.ColorsEntry {
+      tokensFileId = "tokens"
+      tokensCollectionName = "Colors"
+      lightModeName = "Light"
+      darkModeName = "Dark"
+      colorKotlin = "android/app/src/main/kotlin/Colors.kt"
+      composePackageName = "com.example.app"
+    }
   }
 
-  icons = new Android.IconsEntry {
-    output = "android/app/src/main/res/drawable"
-    composeFormat = "imageVector"
+  icons = new Listing {
+    new Android.IconsEntry {
+      output = "android/app/src/main/res/drawable"
+      composeFormat = "imageVector"
+    }
   }
 }
 ```
@@ -400,11 +420,17 @@ PKL schemas may require fields that were optional in YAML:
 
 ```pkl
 // Required in PKL
-colors = new iOS.ColorsEntry {
-  useColorAssets = true      // Required
-  nameStyle = "camelCase"    // Required
-  // assetsFolder required if useColorAssets = true
-  assetsFolder = "Colors"
+colors = new Listing {
+  new iOS.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    useColorAssets = true      // Required
+    nameStyle = "camelCase"    // Required
+    // assetsFolder required if useColorAssets = true
+    assetsFolder = "Colors"
+  }
 }
 ```
 
@@ -412,8 +438,10 @@ colors = new iOS.ColorsEntry {
 
 ```pkl
 // Required in PKL
-icons = new Android.IconsEntry {
-  output = "drawable"        // Required
+icons = new Listing {
+  new Android.IconsEntry {
+    output = "drawable"        // Required
+  }
 }
 ```
 
@@ -439,7 +467,9 @@ Cannot find member 'ColorsEntry' in module 'ios'
 ```pkl
 import "package://github.com/DesignPipe/exfig@2.0.0#/iOS.pkl"
 
-colors = new iOS.ColorsEntry { ... }
+colors = new Listing {
+  new iOS.ColorsEntry { ... }
+}
 ```
 
 ### Wrong String Syntax
@@ -467,9 +497,15 @@ Field 'useColorAssets' is required but missing
 
 **Fix:** Add required field:
 ```pkl
-colors = new iOS.ColorsEntry {
-  useColorAssets = true  // Add this
-  nameStyle = "camelCase"
+colors = new Listing {
+  new iOS.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    useColorAssets = true  // Add this
+    nameStyle = "camelCase"
+  }
 }
 ```
 
@@ -483,10 +519,10 @@ Expected '}' but found 'new'
 **Fix:** Use semicolons in Listing:
 ```pkl
 // Wrong
-scales = new Listing { 1, 2, 3 }
+scales = new Listing { 1.0, 2.0, 3.0 }
 
 // Correct
-scales = new Listing { 1; 2; 3 }
+scales = new Listing { 1.0; 2.0; 3.0 }
 ```
 
 ## Batch Migration

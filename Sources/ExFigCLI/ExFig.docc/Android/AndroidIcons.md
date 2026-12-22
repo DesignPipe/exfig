@@ -25,12 +25,14 @@ android = new Android.AndroidConfig {
   mainSrc = "./app/src/main/java"
   resourcePackage = "com.example.app"
 
-  icons = new Android.IconsEntry {
-    // Output directory (relative to mainRes)
-    output = "exfig-icons"
+  icons = new Listing {
+    new Android.IconsEntry {
+      // Output directory (relative to mainRes)
+      output = "exfig-icons"
 
-    // Jetpack Compose package name (optional)
-    composePackageName = "com.example.app.ui.icons"
+      // Jetpack Compose package name (optional)
+      composePackageName = "com.example.app.ui.icons"
+    }
   }
 }
 ```
@@ -226,8 +228,10 @@ exfig icons --strict-path-validation
 **Config:**
 ```pkl
 android = new Android.AndroidConfig {
-  icons = new Android.IconsEntry {
-    strictPathValidation = true
+  icons = new Listing {
+    new Android.IconsEntry {
+      strictPathValidation = true
+    }
   }
 }
 ```

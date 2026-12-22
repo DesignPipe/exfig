@@ -151,15 +151,15 @@ The root schema (`ExFig.pkl`) defines these top-level properties:
 ## Figma
 
 The `figma` section configures which Figma files to export from. Required for icons, images, and typography. Optional
-when using only `common.variablesColors` for colors.
+when the config exports only colors.
 
 ```pkl
 figma = new Figma.FigmaConfig {
-  // [required] Figma file ID for light mode colors, icons, images, and typography.
+  // [required] Figma file ID for light mode icons, images, and typography.
   // Find it in the Figma URL: figma.com/file/<FILE_ID>/...
   lightFileId = "shPilWnVdJfo10YF12345"
 
-  // [optional] Figma file ID for dark mode colors and images.
+  // [optional] Figma file ID for dark mode icons and images.
   darkFileId = "KfF6DnJTWHGZzC912345"
 
   // [optional] Figma file ID for light high contrast colors.
@@ -170,7 +170,8 @@ figma = new Figma.FigmaConfig {
 
   // [optional] API request timeout in seconds. Default: 30.
   // CLI flag --timeout overrides this value.
-  // timeout = 60
+  // Write a decimal point: ExFig cannot read an integer here.
+  // timeout = 60.0
 }
 ```
 
@@ -182,7 +183,7 @@ figma = new Figma.FigmaConfig {
 | `darkHighContrastFileId`  | `String?` | No       | File ID for dark high contrast               |
 | `timeout`                 | `Number?` | No       | API timeout in seconds (default: 30)         |
 
-*Required for icons, images, typography. Optional when using only Variables API for colors.
+*Required for icons, images, typography. Colors do not need this section.
 
 ---
 
@@ -199,10 +200,10 @@ common = new Common.CommonConfig {
     path = ".exfig-cache.json"
   }
 
-  // [optional] Colors settings (for Styles API)
+  // [optional] Figma Color Styles for `exfig download`
   colors = new Common.Colors { ... }
 
-  // [optional] Colors from Figma Variables API (cannot be used together with colors)
+  // [optional] Figma Variables for `exfig download` (cannot be used together with colors)
   variablesColors = new Common.VariablesColors { ... }
 
   // [optional] Icons settings
@@ -229,7 +230,11 @@ cache = new Common.Cache {
 
 ### Colors (Styles API)
 
-Used when exporting colors from Figma Color Styles (legacy). For Figma Variables, use `variablesColors` instead.
+Settings for Figma Color Styles.
+`exfig colors` does not read these settings:
+each `ColorsEntry` has its own source.
+The `exfig download` commands and the MCP server read them to export design tokens.
+For Figma Variables, use `variablesColors` instead.
 
 ```pkl
 colors = new Common.Colors {
@@ -256,7 +261,12 @@ colors = new Common.Colors {
 
 ### VariablesColors (Variables API)
 
-Used when exporting colors from Figma Variables. Provides a shared source that all platforms reference.
+Settings for Figma Variables.
+`exfig colors` does not read these settings:
+each `ColorsEntry` has its own source.
+The `exfig download` commands and the MCP server read them to export design tokens.
+To use one source for many entries, refer to these values in each entry.
+See [Config Inheritance](#config-inheritance).
 
 ```pkl
 variablesColors = new Common.VariablesColors {
@@ -384,9 +394,15 @@ ios = new iOS.iOSConfig {
   // addObjcAttribute = false
   // templatesPath = "./Resources/Templates"
 
-  colors = new iOS.ColorsEntry { ... }
-  icons = new iOS.IconsEntry { ... }
-  images = new iOS.ImagesEntry { ... }
+  colors = new Listing {
+    new iOS.ColorsEntry { ... }
+  }
+  icons = new Listing {
+    new iOS.IconsEntry { ... }
+  }
+  images = new Listing {
+    new iOS.ImagesEntry { ... }
+  }
   typography = new iOS.Typography { ... }
 }
 ```
@@ -410,22 +426,29 @@ for inheritance.
 ### iOS Colors
 
 ```pkl
-colors = new iOS.ColorsEntry {
-  useColorAssets = true
-  assetsFolder = "Colors"
-  nameStyle = "camelCase"
-  colorSwift = "./Sources/UIColor+extension.swift"
-  swiftuiColorSwift = "./Source/Color+extension.swift"
-  // groupUsingNamespace = false
-  // assetsFolderProvidesNamespace = false
-  // syncCodeSyntax = true
-  // codeSyntaxTemplate = "Color.{name}"
+colors = new Listing {
+  new iOS.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    useColorAssets = true
+    assetsFolder = "Colors"
+    nameStyle = "camelCase"
+    colorSwift = "./Sources/UIColor+extension.swift"
+    swiftuiColorSwift = "./Source/Color+extension.swift"
+    // groupUsingNamespace = false
+    // assetsFolderProvidesNamespace = false
+    // syncCodeSyntax = true
+    // codeSyntaxTemplate = "Color.{name}"
+  }
 }
 ```
 
-`iOS.ColorsEntry` extends `Common.VariablesSource`, so it inherits all Variables API source fields
-(`tokensFileId`, `tokensCollectionName`, `lightModeName`, etc.) for multi-entry configs where each entry specifies its
-own source. When using a single entry, the source comes from `common.variablesColors`.
+`iOS.ColorsEntry` extends `Common.VariablesSource`.
+Each entry has its own source:
+`tokensFileId`, `tokensCollectionName`, and `lightModeName` for Figma Variables, `penpotSource`, or `tokensFile`.
+`exfig colors` stops with an error if an entry has no source.
 
 | Field                           | Type        | Required | Description                                                                 |
 | ------------------------------- | ----------- | -------- | --------------------------------------------------------------------------- |
@@ -447,22 +470,24 @@ own source. When using a single entry, the source comes from `common.variablesCo
 ### iOS Icons
 
 ```pkl
-icons = new iOS.IconsEntry {
-  format = "pdf"
-  assetsFolder = "Icons"
-  nameStyle = "camelCase"
-  preservesVectorRepresentation = new Listing {
-    "ic24TabBarMain"
-    "ic24TabBarEvents"
-    "ic24TabBarProfile"
+icons = new Listing {
+  new iOS.IconsEntry {
+    format = "pdf"
+    assetsFolder = "Icons"
+    nameStyle = "camelCase"
+    preservesVectorRepresentation = new Listing {
+      "ic24TabBarMain"
+      "ic24TabBarEvents"
+      "ic24TabBarProfile"
+    }
+    imageSwift = "./Example/Source/UIImage+extension_icons.swift"
+    swiftUIImageSwift = "./Source/Image+extension_icons.swift"
+    // codeConnectSwift = "./CodeConnect/Icons.figma.swift"
+    // renderMode = "template"
+    // renderModeDefaultSuffix = "_default"
+    // renderModeOriginalSuffix = "_original"
+    // renderModeTemplateSuffix = "_template"
   }
-  imageSwift = "./Example/Source/UIImage+extension_icons.swift"
-  swiftUIImageSwift = "./Source/Image+extension_icons.swift"
-  // codeConnectSwift = "./CodeConnect/Icons.figma.swift"
-  // renderMode = "template"
-  // renderModeDefaultSuffix = "_default"
-  // renderModeOriginalSuffix = "_original"
-  // renderModeTemplateSuffix = "_template"
 }
 ```
 
@@ -488,28 +513,30 @@ icons = new iOS.IconsEntry {
 ### iOS Images
 
 ```pkl
-images = new iOS.ImagesEntry {
-  assetsFolder = "Illustrations"
-  nameStyle = "camelCase"
-  scales = new Listing { 1; 2; 3 }
-  imageSwift = "./Example/Source/UIImage+extension_illustrations.swift"
-  swiftUIImageSwift = "./Source/Image+extension_illustrations.swift"
-  // codeConnectSwift = "./CodeConnect/Images/Illustrations.figma.swift"
-  // sourceFormat = "svg"
-  // outputFormat = "heic"
-  // heicOptions = new iOS.HeicOptions {
-  //   encoding = "lossy"
-  //   quality = 90
-  // }
-  // outputFormat = "webp"           // requires iOS 14+; pairs with sourceFormat = "svg"
-  // webpOptions = new Common.WebpOptions {
-  //   encoding = "lossy"
-  //   quality = 80
-  // }
-  // renderMode = "original"
-  // renderModeDefaultSuffix = "_default"
-  // renderModeOriginalSuffix = "_original"
-  // renderModeTemplateSuffix = "_template"
+images = new Listing {
+  new iOS.ImagesEntry {
+    assetsFolder = "Illustrations"
+    nameStyle = "camelCase"
+    scales = new Listing { 1.0; 2.0; 3.0 }
+    imageSwift = "./Example/Source/UIImage+extension_illustrations.swift"
+    swiftUIImageSwift = "./Source/Image+extension_illustrations.swift"
+    // codeConnectSwift = "./CodeConnect/Images/Illustrations.figma.swift"
+    // sourceFormat = "svg"
+    // outputFormat = "heic"
+    // heicOptions = new iOS.HeicOptions {
+    //   encoding = "lossy"
+    //   quality = 90
+    // }
+    // outputFormat = "webp"           // requires iOS 14+; pairs with sourceFormat = "svg"
+    // webpOptions = new Common.WebpOptions {
+    //   encoding = "lossy"
+    //   quality = 80
+    // }
+    // renderMode = "original"
+    // renderModeDefaultSuffix = "_default"
+    // renderModeOriginalSuffix = "_original"
+    // renderModeTemplateSuffix = "_template"
+  }
 }
 ```
 
@@ -580,9 +607,15 @@ android = new Android.AndroidConfig {
   mainSrc = "./main/src/java"
   // templatesPath = "./Resources/Templates"
 
-  colors = new Android.ColorsEntry { ... }
-  icons = new Android.IconsEntry { ... }
-  images = new Android.ImagesEntry { ... }
+  colors = new Listing {
+    new Android.ColorsEntry { ... }
+  }
+  icons = new Listing {
+    new Android.IconsEntry { ... }
+  }
+  images = new Listing {
+    new Android.ImagesEntry { ... }
+  }
   typography = new Android.Typography { ... }
 }
 ```
@@ -599,17 +632,25 @@ android = new Android.AndroidConfig {
 ### Android Colors
 
 ```pkl
-colors = new Android.ColorsEntry {
-  composePackageName = "com.example"
-  xmlOutputFileName = "colors.xml"
-  // xmlDisabled = false
-  // colorKotlin = "./app/src/main/java/com/example/theme/Colors.kt"
-  // themeAttributes = new Android.ThemeAttributes { ... }
+colors = new Listing {
+  new Android.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    composePackageName = "com.example"
+    xmlOutputFileName = "colors.xml"
+    // xmlDisabled = false
+    // colorKotlin = "./app/src/main/java/com/example/theme/Colors.kt"
+    // themeAttributes = new Android.ThemeAttributes { ... }
+  }
 }
 ```
 
-`Android.ColorsEntry` extends `Common.VariablesSource`, inheriting all Variables API source fields for multi-entry
-configs.
+`Android.ColorsEntry` extends `Common.VariablesSource`.
+Each entry has its own source:
+`tokensFileId`, `tokensCollectionName`, and `lightModeName` for Figma Variables, `penpotSource`, or `tokensFile`.
+`exfig colors` stops with an error if an entry has no source.
 
 | Field                | Type               | Required | Description                                           |
 | -------------------- | ------------------ | -------- | ----------------------------------------------------- |
@@ -667,16 +708,18 @@ themeAttributes = new Android.ThemeAttributes {
 ### Android Icons
 
 ```pkl
-icons = new Android.IconsEntry {
-  output = "figma-import-icons"
-  composePackageName = "com.example"
-  // composeFormat = "resourceReference"
-  // composeExtensionTarget = "com.example.app.ui.AppIcons"
-  // codeConnectPackageName = "com.example"
-  // codeConnectKotlin = "./main/src/java/com/example/Icons.figma.kt"
-  // nameStyle = "snake_case"
-  // pathPrecision = 4
-  // strictPathValidation = false
+icons = new Listing {
+  new Android.IconsEntry {
+    output = "figma-import-icons"
+    composePackageName = "com.example"
+    // composeFormat = "resourceReference"
+    // composeExtensionTarget = "com.example.app.ui.AppIcons"
+    // codeConnectPackageName = "com.example"
+    // codeConnectKotlin = "./main/src/java/com/example/Icons.figma.kt"
+    // nameStyle = "snake_case"
+    // pathPrecision = 4
+    // strictPathValidation = false
+  }
 }
 ```
 
@@ -697,16 +740,18 @@ icons = new Android.IconsEntry {
 ### Android Images
 
 ```pkl
-images = new Android.ImagesEntry {
-  format = "webp"
-  output = "figma-import-images"
-  scales = new Listing { 1; 2; 3 }
-  webpOptions = new Common.WebpOptions {
-    encoding = "lossy"
-    quality = 90
+images = new Listing {
+  new Android.ImagesEntry {
+    format = "webp"
+    output = "figma-import-images"
+    scales = new Listing { 1.0; 2.0; 3.0 }
+    webpOptions = new Common.WebpOptions {
+      encoding = "lossy"
+      quality = 90
+    }
+    // sourceFormat = "svg"
+    // codeConnectKotlin = "./main/src/java/com/example/Images.figma.kt"
   }
-  // sourceFormat = "svg"
-  // codeConnectKotlin = "./main/src/java/com/example/Images.figma.kt"
 }
 ```
 
@@ -756,9 +801,15 @@ flutter = new Flutter.FlutterConfig {
   output = "./lib/generated"
   // templatesPath = "./Resources/Templates"
 
-  colors = new Flutter.ColorsEntry { ... }
-  icons = new Flutter.IconsEntry { ... }
-  images = new Flutter.ImagesEntry { ... }
+  colors = new Listing {
+    new Flutter.ColorsEntry { ... }
+  }
+  icons = new Listing {
+    new Flutter.IconsEntry { ... }
+  }
+  images = new Listing {
+    new Flutter.ImagesEntry { ... }
+  }
 }
 ```
 
@@ -772,14 +823,22 @@ flutter = new Flutter.FlutterConfig {
 ### Flutter Colors
 
 ```pkl
-colors = new Flutter.ColorsEntry {
-  output = "colors.dart"
-  className = "AppColors"
+colors = new Listing {
+  new Flutter.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    output = "colors.dart"
+    className = "AppColors"
+  }
 }
 ```
 
-`Flutter.ColorsEntry` extends `Common.VariablesSource`, inheriting all Variables API source fields for multi-entry
-configs.
+`Flutter.ColorsEntry` extends `Common.VariablesSource`.
+Each entry has its own source:
+`tokensFileId`, `tokensCollectionName`, and `lightModeName` for Figma Variables, `penpotSource`, or `tokensFile`.
+`exfig colors` stops with an error if an entry has no source.
 
 | Field       | Type      | Required | Description                              |
 | ----------- | --------- | -------- | ---------------------------------------- |
@@ -792,11 +851,13 @@ configs.
 ### Flutter Icons
 
 ```pkl
-icons = new Flutter.IconsEntry {
-  output = "assets/icons"
-  dartFile = "icons.dart"
-  className = "AppIcons"
-  // nameStyle = "snake_case"
+icons = new Listing {
+  new Flutter.IconsEntry {
+    output = "assets/icons"
+    dartFile = "icons.dart"
+    className = "AppIcons"
+    // nameStyle = "snake_case"
+  }
 }
 ```
 
@@ -812,18 +873,20 @@ icons = new Flutter.IconsEntry {
 ### Flutter Images
 
 ```pkl
-images = new Flutter.ImagesEntry {
-  output = "assets/images"
-  dartFile = "images.dart"
-  className = "AppImages"
-  format = "png"
-  scales = new Listing { 1; 2; 3 }
-  // nameStyle = "snake_case"
-  // sourceFormat = "svg"
-  // webpOptions = new Common.WebpOptions {
-  //   encoding = "lossy"
-  //   quality = 90
-  // }
+images = new Listing {
+  new Flutter.ImagesEntry {
+    output = "assets/images"
+    dartFile = "images.dart"
+    className = "AppImages"
+    format = "png"
+    scales = new Listing { 1.0; 2.0; 3.0 }
+    // nameStyle = "snake_case"
+    // sourceFormat = "svg"
+    // webpOptions = new Common.WebpOptions {
+    //   encoding = "lossy"
+    //   quality = 90
+    // }
+  }
 }
 ```
 
@@ -854,9 +917,15 @@ web = new Web.WebConfig {
   output = "./src/tokens"
   // templatesPath = "./Resources/Templates"
 
-  colors = new Web.ColorsEntry { ... }
-  icons = new Web.IconsEntry { ... }
-  images = new Web.ImagesEntry { ... }
+  colors = new Listing {
+    new Web.ColorsEntry { ... }
+  }
+  icons = new Listing {
+    new Web.IconsEntry { ... }
+  }
+  images = new Listing {
+    new Web.ImagesEntry { ... }
+  }
 }
 ```
 
@@ -870,15 +939,24 @@ web = new Web.WebConfig {
 ### Web Colors
 
 ```pkl
-colors = new Web.ColorsEntry {
-  outputDirectory = "."
-  cssFileName = "theme.css"
-  tsFileName = "variables.ts"
-  // jsonFileName = "tokens.json"
+colors = new Listing {
+  new Web.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
+    outputDirectory = "."
+    cssFileName = "theme.css"
+    tsFileName = "variables.ts"
+    // jsonFileName = "tokens.json"
+  }
 }
 ```
 
-`Web.ColorsEntry` extends `Common.VariablesSource`, inheriting all Variables API source fields for multi-entry configs.
+`Web.ColorsEntry` extends `Common.VariablesSource`.
+Each entry has its own source:
+`tokensFileId`, `tokensCollectionName`, and `lightModeName` for Figma Variables, `penpotSource`, or `tokensFile`.
+`exfig colors` stops with an error if an entry has no source.
 
 | Field             | Type      | Required | Description                                          |
 | ----------------- | --------- | -------- | ---------------------------------------------------- |
@@ -893,12 +971,14 @@ colors = new Web.ColorsEntry {
 ### Web Icons
 
 ```pkl
-icons = new Web.IconsEntry {
-  outputDirectory = "./src/icons"
-  svgDirectory = "assets/icons"
-  generateReactComponents = true
-  // iconSize = 24
-  // nameStyle = "PascalCase"
+icons = new Listing {
+  new Web.IconsEntry {
+    outputDirectory = "./src/icons"
+    svgDirectory = "assets/icons"
+    generateReactComponents = true
+    // iconSize = 24
+    // nameStyle = "PascalCase"
+  }
 }
 ```
 
@@ -915,10 +995,12 @@ icons = new Web.IconsEntry {
 ### Web Images
 
 ```pkl
-images = new Web.ImagesEntry {
-  outputDirectory = "./src/images"
-  assetsDirectory = "assets/images"
-  generateReactComponents = true
+images = new Listing {
+  new Web.ImagesEntry {
+    outputDirectory = "./src/images"
+    assetsDirectory = "assets/images"
+    generateReactComponents = true
+  }
 }
 ```
 
@@ -967,8 +1049,7 @@ ios = new iOS.iOSConfig {
 }
 ```
 
-Each entry in a multi-entry colors config is self-contained with its own Variables source fields. This differs from
-single-entry mode where the source comes from `common.variablesColors`.
+Each colors entry has its own source fields, also when the `Listing` has only one entry.
 
 ### Multiple Icons (from different Figma frames)
 
@@ -1012,7 +1093,7 @@ android = new Android.AndroidConfig {
       figmaFrameName = "Photos"
       output = "drawable-photos"
       format = "webp"
-      scales = new Listing { 1; 1.5; 2; 3; 4 }
+      scales = new Listing { 1.0; 1.5; 2.0; 3.0; 4.0 }
       webpOptions = new Common.WebpOptions {
         encoding = "lossy"
         quality = 80
@@ -1055,7 +1136,7 @@ import "exfig:/Common.pkl"
 figma = new Figma.FigmaConfig {
   lightFileId = "design-system-light"
   darkFileId = "design-system-dark"
-  timeout = 60
+  timeout = 60.0
 }
 
 common = new Common.CommonConfig {
@@ -1089,58 +1170,78 @@ ios = new iOS.iOSConfig {
   xcassetsPath = "MyApp/Resources/Assets.xcassets"
   xcassetsInMainBundle = true
 
-  colors = new iOS.ColorsEntry {
-    useColorAssets = true
-    assetsFolder = "Colors"
-    nameStyle = "camelCase"
+  colors = new Listing {
+    new iOS.ColorsEntry {
+      // common.variablesColors comes from base.pkl
+      tokensFileId = module.common.variablesColors.tokensFileId
+      tokensCollectionName = module.common.variablesColors.tokensCollectionName
+      lightModeName = module.common.variablesColors.lightModeName
+      darkModeName = module.common.variablesColors.darkModeName
+      useColorAssets = true
+      assetsFolder = "Colors"
+      nameStyle = "camelCase"
+    }
   }
 
-  icons = new iOS.IconsEntry {
-    format = "pdf"
-    assetsFolder = "Icons"
-    nameStyle = "camelCase"
+  icons = new Listing {
+    new iOS.IconsEntry {
+      format = "pdf"
+      assetsFolder = "Icons"
+      nameStyle = "camelCase"
+    }
   }
 }
 ```
 
 The child config inherits all `figma` and `common` settings from `base.pkl` while adding its own iOS-specific
 configuration.
+The colors entry does not inherit its source.
+It refers to the values of `common.variablesColors` through `module.common`.
 
 ---
 
 ## Common PKL Patterns
 
-### Union Types: Single vs. Multiple Entries
+### Entries Are Always a `Listing`
 
-ExFig schema fields like `colors`, `icons`, and `images` accept either a single entry or a `Listing` (array). PKL
-cannot infer the type from `new { ... }` for union types, so you must use the typed constructor when writing multiple
-entries.
+The fields `colors`, `icons`, and `images` accept only a `Listing`, also for one entry.
+PKL cannot infer the type of an entry from `new { ... }`, so use the typed constructor (`new Type { ... }`).
 
-**Single entry** — type is inferred, no explicit type needed:
-
-```pkl
-colors = new iOS.ColorsEntry {
-  figmaFrameName = "Colors"
-  useColorAssets = true
-  assetsFolder = "Colors"
-  nameStyle = "camelCase"
-}
-```
-
-**Multiple entries** — MUST use typed constructor (`new Type { ... }`):
+**One entry:**
 
 ```pkl
 colors = new Listing {
   new iOS.ColorsEntry {
-    figmaFrameName = "Light Colors"
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Design Tokens"
+    lightModeName = "Light"
+    darkModeName = "Dark"
     useColorAssets = true
-    assetsFolder = "Colors/Light"
+    assetsFolder = "Colors"
+    nameStyle = "camelCase"
+  }
+}
+```
+
+**Multiple entries:**
+
+```pkl
+colors = new Listing {
+  new iOS.ColorsEntry {
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Base Palette"
+    lightModeName = "Light"
+    useColorAssets = true
+    assetsFolder = "Colors/Base"
     nameStyle = "camelCase"
   }
   new iOS.ColorsEntry {
-    figmaFrameName = "Dark Colors"
+    tokensFileId = "YOUR_TOKENS_FILE_ID"
+    tokensCollectionName = "Theme Colors"
+    lightModeName = "Light"
+    darkModeName = "Dark"
     useColorAssets = true
-    assetsFolder = "Colors/Dark"
+    assetsFolder = "Colors/Theme"
     nameStyle = "camelCase"
   }
 }

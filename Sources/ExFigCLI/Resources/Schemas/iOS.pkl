@@ -29,7 +29,7 @@ class HeicOptions {
 // MARK: - Colors
 
 /// iOS colors entry configuration.
-/// Can include inline source or use common.variablesColors.
+/// Each entry has its own color source.
 class ColorsEntry extends Common.VariablesSource {
   /// Use Color Assets (.xcassets) instead of code-only colors.
   useColorAssets: Boolean = true
