@@ -45,7 +45,7 @@ and Flutter projects.
 # Code Quality (run before commit)
 ./bin/mise run format               # Format all (Swift + Markdown)
 ./bin/mise run format:swift         # Format Swift only
-./bin/mise run lint                 # SwiftLint + actionlint
+./bin/mise run lint                 # SwiftLint + arbitre
 
 # Docs & Coverage
 ./bin/mise run docs                 # Generate DocC documentation
