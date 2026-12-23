@@ -13,9 +13,19 @@
 #   2. Commit ./bin/mise (the -w flag makes it executable)
 # =============================================================================
 
+min_version = "2026.12.15"
+
+# Shared tool lists: https://github.com/alexey1312/mise-shared
+# An entry in [tools] replaces the shared entry. mise.lock holds the exact versions.
+include = [
+  "git::https://github.com/alexey1312/mise-shared.git//base.toml?ref=5774cef181cfe02d579358c39d66f554ad65f3d5",  # v1.0.0
+  "git::https://github.com/alexey1312/mise-shared.git//swift.toml?ref=5774cef181cfe02d579358c39d66f554ad65f3d5", # v1.0.0
+]
+
 [settings]
 experimental = true
 legacy_version_file = false
+lockfile = true
 
 # =============================================================================
 # Git Hooks (native git mechanism via core.hooksPath)
@@ -32,23 +42,12 @@ git config core.hooksPath .githooks 2>/dev/null || true
 # Tools
 # =============================================================================
 
+# hk, pkl, dprint, arbitre, swiftformat, swiftlint and xcsift come from the shared lists.
+
 [tools]
-# --- Swift Development ---
-swiftformat = "0.64.8" # Swift code formatting
-swiftlint = "0.65.1"   # Swift linting
-xcsift = "1.7.6"       # xcodebuild output filtering
-
-# --- Documentation & Formatting ---
-dprint = "0.67.1" # MD/JSON/YAML formatting (Rust, fast)
-
 # --- Git & CI ---
-hk = "2.18.0"        # Git hooks manager
-actionlint = "1.7.12" # GitHub Actions linting
-shellcheck = "0.12.0" # Shell checks that actionlint runs
-git-cliff = "2.14.2" # Changelog generation
-
-# --- Configuration ---
-pkl = "0.33.2" # Configuration language (for hk.pkl)
+shellcheck = "0.12.0" # Shell checks that arbitre runs
+git-cliff = "2.14.2"  # Changelog generation
 
 # --- CLI Spec ---
 usage = "7.7.0" # CLI spec → shell completions, docs, man pages
@@ -83,10 +82,10 @@ swift test --parallel --filter "$TEST_CLASS" 2>&1 | xcsift
 """
 
 [tasks.lint]
-description = "Run SwiftLint and actionlint"
+description = "Run SwiftLint and arbitre"
 run = """
 swiftlint lint --strict Sources Tests 2>&1 | xcsift
-actionlint
+arbitre
 """
 
 [tasks."format:swift"]
