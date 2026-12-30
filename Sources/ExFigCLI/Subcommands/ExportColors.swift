@@ -100,7 +100,7 @@ extension ExFigCommand {
                     client: client, params: options.params, cacheOptions: cacheOptions,
                     configCacheEnabled: options.params.common?.cache?.isEnabled ?? false,
                     configCachePath: options.params.common?.cache?.path,
-                    configPath: options.input, asset: .colors, ui: ui, logger: logger,
+                    configPath: options.input, asset: .colors, filter: filter, ui: ui, logger: logger,
                     batchMode: batchMode
                 )
             )

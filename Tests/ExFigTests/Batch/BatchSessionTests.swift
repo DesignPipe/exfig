@@ -93,9 +93,10 @@ final class BatchSessionTests: XCTestCase {
     // MARK: - Helpers
 
     private func filesNeedingComponents(_ configs: [URL: Set<String>], cache: ExportCacheStore) -> Set<String> {
-        FileVersionPreFetcher.determineFilesNeedingComponents(
+        let shared = SharedGranularCache(cache: cache, cachePath: ExportCacheStore.resolvePath(customPath: nil))
+        return FileVersionPreFetcher.determineFilesNeedingComponents(
             versions: PreFetchedFileVersions(versions: ["file": .make(name: "File", version: "v1")]),
-            configFileIds: configs, cache: cache, verbose: false,
+            configFileIds: configs, cache: shared, verbose: false,
             ui: TerminalUI(outputMode: .quiet)
         )
     }

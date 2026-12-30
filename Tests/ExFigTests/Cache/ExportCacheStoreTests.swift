@@ -105,16 +105,24 @@ final class ExportCacheStoreTests: XCTestCase {
     /// `exfig icons` gets a relative path and `exfig batch` gets an absolute path.
     func testRelativeAndAbsolutePathsGiveOneKey() {
         let root = directory.path
-        XCTAssertEqual(ExportConsumer.configKey(for: "exfig.pkl", directory: root), "exfig.pkl")
-        XCTAssertEqual(ExportConsumer.configKey(for: "./exfig.pkl", directory: root), "exfig.pkl")
-        XCTAssertEqual(ExportConsumer.configKey(for: root + "/exfig.pkl", directory: root), "exfig.pkl")
-        XCTAssertEqual(ExportConsumer.configKey(for: root + "/configs/a.pkl", directory: root), "configs/a.pkl")
+        let cache = path
+        func key(_ config: String) -> String {
+            ExportConsumer.configKey(for: config, cachePath: cache, workingDirectory: root)
+        }
+        XCTAssertEqual(key("exfig.pkl"), "exfig.pkl")
+        XCTAssertEqual(key("./exfig.pkl"), "exfig.pkl")
+        XCTAssertEqual(key(root + "/exfig.pkl"), "exfig.pkl")
+        XCTAssertEqual(key(root + "/configs/a.pkl"), "configs/a.pkl")
     }
 
-    func testAConfigOutsideTheDirectoryHasARelativeKey() {
+    func testAConfigOutsideTheCacheDirectoryHasARelativeKey() {
         let root = directory.path + "/app"
+        let cache = URL(fileURLWithPath: root + "/cache.json")
+        func key(_ config: String) -> String {
+            ExportConsumer.configKey(for: config, cachePath: cache, workingDirectory: root)
+        }
         let config = directory.path + "/shared/a.pkl"
-        XCTAssertEqual(ExportConsumer.configKey(for: config, directory: root), "../shared/a.pkl")
+        XCTAssertEqual(key(config), "../shared/a.pkl")
     }
 
     private func record(

@@ -95,7 +95,7 @@ final class VersionTrackingCheckResultTests: XCTestCase {
         // Given: proceed result with manager and versions
         let manager = ImageTrackingManager(
             client: MockClient(),
-            consumer: ExportConsumer(config: "exfig.pkl", asset: .icons),
+            configPath: "exfig.pkl", asset: .icons,
             logger: Logger(label: "test")
         )
         let versions = [

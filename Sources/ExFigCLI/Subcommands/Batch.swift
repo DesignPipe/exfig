@@ -256,9 +256,13 @@ extension ExFigCommand {
                 configs: Set(configs.map(\.url.path)),
                 completed: checkpoint.completedConfigs,
                 cache: isCacheEnabled ? ExportCacheStore.load(from: cacheFile) : nil,
-                forgotten: force ? Set(configs.map { ExportConsumer.configKey(for: $0.url.path) }) : []
+                forgotten: force ? Set(configs.map {
+                    ExportConsumer.configKey(for: $0.url.path, cachePath: cacheFile)
+                }) : []
             ))
-            let startCache = await session.state.cache
+            let sharedGranularCache = await session.state.cache.map {
+                SharedGranularCache(cache: $0, cachePath: cacheFile)
+            }
 
             // Pre-fetch file versions and components if cache is enabled (optimization)
             // Smart two-phase pre-fetch:
@@ -272,7 +276,7 @@ extension ExFigCommand {
                 verbose: globalOptions.verbose,
                 rateLimiter: rateLimiter,
                 retryPolicy: retryPolicy,
-                cache: startCache
+                cache: sharedGranularCache
             )
             let preFetchResult = await FileVersionPreFetcher.preFetchWithComponents(
                 configuration: preFetchConfig,
@@ -280,8 +284,6 @@ extension ExFigCommand {
             )
             let preFetchedVersions = preFetchResult.versions
             let preFetchedComponents = preFetchResult.components
-
-            let sharedGranularCache = startCache.map { SharedGranularCache(cache: $0, cachePath: cacheFile) }
 
             // Phase 3: Pre-fetch nodes for granular cache if enabled
             // This avoids redundant Nodes API calls when multiple configs reference same file

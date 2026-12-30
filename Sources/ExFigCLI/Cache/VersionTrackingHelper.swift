@@ -22,6 +22,8 @@ struct VersionTrackingConfig {
     /// Path of the config file, as the user gave it.
     let configPath: String?
     let asset: ExportConsumer.Asset
+    /// Filter of the assets. A filtered export does not change the cache file.
+    let filter: String?
     let ui: TerminalUI
     let logger: Logger
     /// Whether running in batch mode (defers cache saves, uses shared granular cache).
@@ -35,6 +37,7 @@ struct VersionTrackingConfig {
         configCachePath: String?,
         configPath: String?,
         asset: ExportConsumer.Asset,
+        filter: String? = nil,
         ui: TerminalUI,
         logger: Logger,
         batchMode: Bool = false
@@ -46,6 +49,7 @@ struct VersionTrackingConfig {
         self.configCachePath = configCachePath
         self.configPath = configPath
         self.asset = asset
+        self.filter = filter
         self.ui = ui
         self.logger = logger
         self.batchMode = batchMode
@@ -66,7 +70,8 @@ enum VersionTrackingHelper {
             return .proceed(
                 manager: createDummyManager(
                     client: config.client,
-                    consumer: ExportConsumer(configPath: config.configPath, asset: config.asset),
+                    configPath: config.configPath,
+                    asset: config.asset,
                     logger: config.logger,
                     batchMode: config.batchMode
                 ),
@@ -77,7 +82,8 @@ enum VersionTrackingHelper {
         let cachePath = config.cacheOptions.resolvePath(configPath: config.configCachePath)
         let manager = ImageTrackingManager(
             client: config.client,
-            consumer: ExportConsumer(configPath: config.configPath, asset: config.asset),
+            configPath: config.configPath,
+            asset: config.asset,
             cachePath: cachePath,
             logger: config.logger,
             batchMode: config.batchMode
@@ -91,7 +97,7 @@ enum VersionTrackingHelper {
         }
 
         if config.cacheOptions.force {
-            try manager.forgetLastExport()
+            try manager.forgetLastExport(isFiltered: config.filter != nil)
         }
 
         return handleResult(
@@ -154,12 +160,15 @@ enum VersionTrackingHelper {
     /// Creates a dummy manager for when cache is disabled (no-op for updateCache).
     private static func createDummyManager(
         client: Client,
-        consumer: ExportConsumer,
+        configPath: String?,
+        asset: ExportConsumer.Asset,
         logger: Logger,
         batchMode: Bool = false
     ) -> ImageTrackingManager {
         // When cache is disabled, we still return a manager but won't call updateCache
-        ImageTrackingManager(client: client, consumer: consumer, logger: logger, batchMode: batchMode)
+        ImageTrackingManager(
+            client: client, configPath: configPath, asset: asset, logger: logger, batchMode: batchMode
+        )
     }
 
     /// Saves a successful export to the cache.

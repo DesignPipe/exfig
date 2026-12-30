@@ -15,7 +15,7 @@ struct PreFetchConfiguration {
 
     /// Optional cache for smart component pre-fetch optimization.
     /// When provided, components are only fetched for files with changed versions.
-    let cache: ExportCacheStore?
+    let cache: SharedGranularCache?
 
     init(
         configs: [ConfigFile],
@@ -24,7 +24,7 @@ struct PreFetchConfiguration {
         verbose: Bool,
         rateLimiter: SharedRateLimiter,
         retryPolicy: RetryPolicy,
-        cache: ExportCacheStore? = nil
+        cache: SharedGranularCache? = nil
     ) {
         self.configs = configs
         self.cacheEnabled = cacheEnabled
@@ -189,7 +189,7 @@ struct FileVersionPreFetcher {
     private static func performSmartPreFetch(
         preFetcher: FileVersionPreFetcher,
         configFileIds: [URL: Set<String>],
-        cache: ExportCacheStore?,
+        cache: SharedGranularCache?,
         verbose: Bool,
         ui: TerminalUI
     ) async throws -> PreFetchResult {
@@ -222,7 +222,7 @@ struct FileVersionPreFetcher {
     static func determineFilesNeedingComponents(
         versions: PreFetchedFileVersions,
         configFileIds: [URL: Set<String>],
-        cache: ExportCacheStore?,
+        cache: SharedGranularCache?,
         verbose: Bool,
         ui: TerminalUI
     ) -> Set<String> {
@@ -236,8 +236,9 @@ struct FileVersionPreFetcher {
             versions.allFileIds.filter { fileId in
                 guard let metadata = versions.metadata(for: fileId) else { return false }
                 return configFileIds.contains { url, fileIds in
-                    fileIds.contains(fileId) && !cache.isUpToDate(
-                        fileId: fileId, version: metadata.version, config: ExportConsumer.configKey(for: url.path)
+                    fileIds.contains(fileId) && !cache.cache.isUpToDate(
+                        fileId: fileId, version: metadata.version,
+                        config: ExportConsumer.configKey(for: url.path, cachePath: cache.cachePath)
                     )
                 }
             }

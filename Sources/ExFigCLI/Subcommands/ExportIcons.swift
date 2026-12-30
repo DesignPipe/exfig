@@ -109,7 +109,7 @@ extension ExFigCommand {
                     cacheOptions: cacheOptions,
                     configCacheEnabled: options.params.common?.cache?.isEnabled ?? false,
                     configCachePath: options.params.common?.cache?.path,
-                    configPath: options.input, asset: .icons,
+                    configPath: options.input, asset: .icons, filter: filter,
                     ui: ui,
                     logger: logger,
                     batchMode: batchMode

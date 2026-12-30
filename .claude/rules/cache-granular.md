@@ -88,7 +88,8 @@ rules[5]{rule,reason}:
   A v1 or v2 file gives an empty cache,It does not say who exported the file
 ```
 
-The config key is the path relative to the working directory (`ExportConsumer.configKey`).
+The config key is the path relative to the directory of the cache file (`ExportConsumer.configKey`),
+so two projects can share one cache file.
 
 ## Light/Dark Pairing (mandatory in single-file mode)
 

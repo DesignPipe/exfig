@@ -43,26 +43,34 @@ final class ImageTrackingManager: @unchecked Sendable {
     /// Creates a new tracking manager.
     /// - Parameters:
     ///   - client: Figma API client for fetching file metadata.
-    ///   - consumer: The export that owns the cached versions.
+    ///   - configPath: Path of the config file (nil uses the default name).
+    ///   - asset: The asset type of the export.
     ///   - cachePath: Path to the cache file (nil uses default).
     ///   - logger: Logger for debug output.
     ///   - batchMode: If true, uses shared cache and defers saves.
     init(
-        client: Client, consumer: ExportConsumer, cachePath: String? = nil, logger: Logger, batchMode: Bool = false
+        client: Client,
+        configPath: String?,
+        asset: ExportConsumer.Asset,
+        cachePath: String? = nil,
+        logger: Logger,
+        batchMode: Bool = false
     ) {
         self.client = client
-        self.consumer = consumer
         self.logger = logger
         self.batchMode = batchMode
 
         // In batch mode, use shared cache if available
         if batchMode, let shared = BatchContextStorage.context?.granularCache {
             self.cachePath = shared.cachePath
+            consumer = ExportConsumer(configPath: configPath, asset: asset, cachePath: shared.cachePath)
             cache = shared.cache.cache(for: consumer)
             logger.debug("Using shared granular cache (batch mode)")
         } else {
-            self.cachePath = ExportCacheStore.resolvePath(customPath: cachePath)
-            cache = ExportCacheStore.load(from: self.cachePath).cache(for: consumer)
+            let path = ExportCacheStore.resolvePath(customPath: cachePath)
+            self.cachePath = path
+            consumer = ExportConsumer(configPath: configPath, asset: asset, cachePath: path)
+            cache = ExportCacheStore.load(from: path).cache(for: consumer)
         }
     }
 
@@ -158,10 +166,12 @@ final class ImageTrackingManager: @unchecked Sendable {
     /// Forgets the last export, because a forced export is about to replace its output.
     /// If the forced export fails, the next run must not skip it.
     /// In batch mode, `BatchCore` does this for the cache file.
-    func forgetLastExport() throws {
+    ///
+    /// - Parameter isFiltered: The export replaces only a part of the assets. The cache file keeps the record.
+    func forgetLastExport(isFiltered: Bool = false) throws {
         guard !cache.files.isEmpty else { return }
         cache = ImageTrackingCache()
-        guard !batchMode else { return }
+        guard !batchMode, !isFiltered else { return }
         try updateStore { $0.forget(consumer) }
     }
 
