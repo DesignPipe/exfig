@@ -68,10 +68,10 @@ extension ExFigCommand {
             )
         }
 
-        /// Export result for batch mode (includes file versions for deferred cache save).
+        /// Export result for batch mode (includes the cache record that the batch saves).
         struct ColorsExportResult {
             let count: Int
-            let fileVersions: [FileVersionInfo]?
+            let record: ExportRecord?
         }
 
         /// Performs the actual export and returns the number of exported colors.
@@ -100,13 +100,13 @@ extension ExFigCommand {
                     client: client, params: options.params, cacheOptions: cacheOptions,
                     configCacheEnabled: options.params.common?.cache?.isEnabled ?? false,
                     configCachePath: options.params.common?.cache?.path,
-                    assetType: "Colors", ui: ui, logger: logger,
+                    configPath: options.input, asset: .colors, filter: filter, ui: ui, logger: logger,
                     batchMode: batchMode
                 )
             )
 
             guard case let .proceed(trackingManager, fileVersions) = versionCheck else {
-                return ColorsExportResult(count: 0, fileVersions: nil)
+                return ColorsExportResult(count: 0, record: nil)
             }
 
             // In batch mode, progress view is accessed via BatchSharedState
@@ -141,11 +141,10 @@ extension ExFigCommand {
                 )
             }
 
-            // Update file version cache after successful export (deferred in batch mode)
-            try VersionTrackingHelper.updateCacheIfNeeded(manager: trackingManager, versions: fileVersions)
-
-            // Return file versions only in batch mode (for deferred batch-level cache save)
-            return ColorsExportResult(count: totalCount, fileVersions: batchMode ? fileVersions : nil)
+            let record = try VersionTrackingHelper.recordExport(
+                manager: trackingManager, versions: fileVersions, filter: filter
+            )
+            return ColorsExportResult(count: totalCount, record: record)
         }
     }
 }

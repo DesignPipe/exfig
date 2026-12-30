@@ -20,32 +20,26 @@ struct ExportStats {
     let images: Int
     let typography: Int
 
-    /// Computed node hashes for granular cache update (batch mode only).
-    /// Maps fileId -> (nodeId -> hash).
-    let computedNodeHashes: [String: [String: String]]
-
     /// Granular cache statistics (batch mode only).
     let granularCacheStats: GranularCacheStats?
 
-    /// File version information for cache update (batch mode only).
-    let fileVersions: [FileVersionInfo]?
+    /// Cache records of the finished exports, one for each asset type (batch mode only).
+    let records: [ExportRecord]
 
     init(
         colors: Int = 0,
         icons: Int = 0,
         images: Int = 0,
         typography: Int = 0,
-        computedNodeHashes: [String: [String: String]] = [:],
         granularCacheStats: GranularCacheStats? = nil,
-        fileVersions: [FileVersionInfo]? = nil
+        records: [ExportRecord] = []
     ) {
         self.colors = colors
         self.icons = icons
         self.images = images
         self.typography = typography
-        self.computedNodeHashes = computedNodeHashes
         self.granularCacheStats = granularCacheStats
-        self.fileVersions = fileVersions
+        self.records = records
     }
 
     static let zero = ExportStats()
@@ -56,55 +50,13 @@ struct ExportStats {
             icons: lhs.icons + rhs.icons,
             images: lhs.images + rhs.images,
             typography: lhs.typography + rhs.typography,
-            computedNodeHashes: mergeHashes(lhs.computedNodeHashes, rhs.computedNodeHashes),
             granularCacheStats: GranularCacheStats.merge(lhs.granularCacheStats, rhs.granularCacheStats),
-            fileVersions: mergeFileVersions(lhs.fileVersions, rhs.fileVersions)
+            records: lhs.records + rhs.records
         )
     }
 
     static func += (lhs: inout ExportStats, rhs: ExportStats) {
         lhs = lhs + rhs
-    }
-
-    /// Merges two hash dictionaries.
-    private static func mergeHashes(
-        _ lhs: [String: [String: String]],
-        _ rhs: [String: [String: String]]
-    ) -> [String: [String: String]] {
-        var result = lhs
-        for (fileId, hashes) in rhs {
-            if let existing = result[fileId] {
-                result[fileId] = existing.merging(hashes) { _, new in new }
-            } else {
-                result[fileId] = hashes
-            }
-        }
-        return result
-    }
-
-    /// Merges file version arrays, preferring newer (rhs) versions for duplicate fileIds.
-    private static func mergeFileVersions(
-        _ lhs: [FileVersionInfo]?,
-        _ rhs: [FileVersionInfo]?
-    ) -> [FileVersionInfo]? {
-        switch (lhs, rhs) {
-        case let (l?, r?):
-            // Merge arrays, preferring rhs for duplicate fileIds
-            var merged: [String: FileVersionInfo] = [:]
-            for version in l {
-                merged[version.fileId] = version
-            }
-            for version in r {
-                merged[version.fileId] = version // Overwrite with newer version
-            }
-            return Array(merged.values)
-        case let (l?, nil):
-            return l
-        case let (nil, r?):
-            return r
-        case (nil, nil):
-            return nil
-        }
     }
 }
 
@@ -177,6 +129,16 @@ struct BatchResult {
     let startTime: Date
     /// When the batch completed.
     let endTime: Date
+
+    /// Turns the results of the given configs into failures.
+    /// - Parameter errors: Config path → error.
+    func failing(_ errors: [String: any Error]) -> BatchResult {
+        let results = results.map { result in
+            guard result.isSuccess, let error = errors[result.config.url.path] else { return result }
+            return ConfigResult.failure(config: result.config, error: error)
+        }
+        return BatchResult(results: results, duration: duration, startTime: startTime, endTime: endTime)
+    }
 
     /// Number of successful configs.
     var successCount: Int {

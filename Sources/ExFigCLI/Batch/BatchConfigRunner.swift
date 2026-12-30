@@ -71,7 +71,7 @@ struct SubcommandConfigExporter: ConfigExportPerforming {
                         ui: ui,
                         context: configContext.with(assetType: .colors)
                     )
-                    return .colors(ExportStats(colors: result.count, fileVersions: result.fileVersions))
+                    return .colors(ExportStats(colors: result.count, records: [result.record].compactMap(\.self)))
                 }
             }
 
@@ -87,9 +87,8 @@ struct SubcommandConfigExporter: ConfigExportPerforming {
                     )
                     return .icons(ExportStats(
                         icons: result.count,
-                        computedNodeHashes: result.computedHashes,
                         granularCacheStats: result.granularCacheStats,
-                        fileVersions: result.fileVersions
+                        records: [result.record].compactMap(\.self)
                     ))
                 }
             }
@@ -106,9 +105,8 @@ struct SubcommandConfigExporter: ConfigExportPerforming {
                     )
                     return .images(ExportStats(
                         images: result.count,
-                        computedNodeHashes: result.computedHashes,
                         granularCacheStats: result.granularCacheStats,
-                        fileVersions: result.fileVersions
+                        records: [result.record].compactMap(\.self)
                     ))
                 }
             }
@@ -123,7 +121,10 @@ struct SubcommandConfigExporter: ConfigExportPerforming {
                         ui: ui,
                         context: configContext.with(assetType: .typography)
                     )
-                    return .typography(ExportStats(typography: result.count, fileVersions: result.fileVersions))
+                    return .typography(ExportStats(
+                        typography: result.count,
+                        records: [result.record].compactMap(\.self)
+                    ))
                 }
             }
 

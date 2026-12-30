@@ -83,6 +83,7 @@ machine-readable output and `--severity error` to ignore warnings.
 
 Enable `--cache` to skip unchanged exports. ExFig compares the Figma file version against a local
 cache file and skips the export if nothing changed since the last run.
+Each config and asset type has its own entry in the cache file.
 
 ```yaml
 - uses: DesignPipe/exfig-action@v1
@@ -94,7 +95,7 @@ cache file and skips the export if nothing changed since the last run.
 # Cache the version tracking file between runs
 - uses: actions/cache@v4
   with:
-    path: .exfig-versions.json
+    path: .exfig-cache.json
     key: exfig-versions-${{ github.ref }}
 ```
 

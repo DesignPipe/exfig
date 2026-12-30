@@ -53,6 +53,7 @@ final class iOSIconsExporterTests: XCTestCase {
 
 /// Mock IconsExportContext for testing.
 struct MockIconsExportContext: IconsExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

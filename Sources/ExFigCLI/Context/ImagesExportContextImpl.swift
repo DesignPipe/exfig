@@ -28,6 +28,7 @@ struct ImagesExportContextImpl: ImagesExportContextWithGranularCache {
     let configExecutionContext: ConfigExecutionContext?
     let granularCacheManager: GranularCacheManager?
     let platform: Platform
+    let outputCleaner = OutputDirectoryCleaner()
 
     init(
         client: Client,

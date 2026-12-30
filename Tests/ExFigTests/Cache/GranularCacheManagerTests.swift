@@ -35,7 +35,7 @@ final class GranularCacheManagerTests: XCTestCase {
 
         // Empty cache (first run)
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
 
@@ -61,7 +61,7 @@ final class GranularCacheManagerTests: XCTestCase {
 
         // Pre-compute hashes and populate cache
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
 
@@ -72,7 +72,7 @@ final class GranularCacheManagerTests: XCTestCase {
         )
 
         // Update cache with computed hashes
-        cache.updateNodeHashes(fileId: "file123", hashes: firstResult.computedHashes)
+        cache.files["file123"]?.nodeHashes = firstResult.computedHashes
 
         // Second call with same data - should return empty
         let managerWithCache = GranularCacheManager(client: mockClient, cache: cache)
@@ -98,7 +98,7 @@ final class GranularCacheManagerTests: XCTestCase {
         mockClient.setResponse(initialNodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
         let firstResult = try await manager.filterChangedComponents(
@@ -107,7 +107,7 @@ final class GranularCacheManagerTests: XCTestCase {
         )
 
         // Update cache
-        cache.updateNodeHashes(fileId: "file123", hashes: firstResult.computedHashes)
+        cache.files["file123"]?.nodeHashes = firstResult.computedHashes
 
         // Now change one node (1:2) by giving it different fill
         var modifiedNodes = initialNodes
@@ -142,14 +142,14 @@ final class GranularCacheManagerTests: XCTestCase {
         mockClient.setResponse(initialNodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
         let firstResult = try await manager.filterChangedComponents(
             fileId: "file123",
             components: Dictionary(uniqueKeysWithValues: initialComponents.map { ($0.nodeId, $0) })
         )
-        cache.updateNodeHashes(fileId: "file123", hashes: firstResult.computedHashes)
+        cache.files["file123"]?.nodeHashes = firstResult.computedHashes
 
         // Add a new component
         let updatedComponents = [
@@ -181,14 +181,14 @@ final class GranularCacheManagerTests: XCTestCase {
         mockClient.setResponse(initialNodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
         let firstResult = try await manager.filterChangedComponents(
             fileId: "file123",
             components: Dictionary(uniqueKeysWithValues: initialComponents.map { ($0.nodeId, $0) })
         )
-        cache.updateNodeHashes(fileId: "file123", hashes: firstResult.computedHashes)
+        cache.files["file123"]?.nodeHashes = firstResult.computedHashes
 
         // Remove one component (simulating deletion in Figma)
         let remainingComponents = [
@@ -218,7 +218,7 @@ final class GranularCacheManagerTests: XCTestCase {
         mockClient.setResponse(nodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
 
@@ -247,7 +247,7 @@ final class GranularCacheManagerTests: XCTestCase {
         mockClient.setResponse(nodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
 
@@ -269,7 +269,7 @@ final class GranularCacheManagerTests: XCTestCase {
     func testEmptyComponentsReturnsEmptyResult() async throws {
         // Given: No components
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
 
@@ -293,7 +293,7 @@ final class GranularCacheManagerTests: XCTestCase {
         mockClient.setResponse(nodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
 

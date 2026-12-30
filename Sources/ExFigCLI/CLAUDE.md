@@ -47,8 +47,8 @@ run()
   → performExportWithResult(client:ui:context:)
       → VersionTrackingHelper.checkForChanges()  [skip if unchanged]
       → Route to platform-specific export methods
-      → VersionTrackingHelper.updateCacheIfNeeded()
-      → Return result with metadata (count, fileVersions, hashes)
+      → VersionTrackingHelper.recordExport()     [not for a filtered export]
+      → Return result with metadata (count, record)
 ```
 
 `performExportWithResult()` is the key method — called both by standalone subcommands and by `BatchConfigRunner` in batch mode.
@@ -106,12 +106,13 @@ Batch.run()
 
 Two layers:
 
-1. **Version tracking** (`ImageTrackingCache`) — file-level: skip export if Figma file version hasn't changed
+1. **Version tracking** (`ExportCacheStore`, one `ImageTrackingCache` for each config and asset type) — file-level: skip export if Figma file version hasn't changed
 2. **Granular cache** (`GranularCacheManager`) — node-level: FNV-1a hash per Figma node, export only changed components
 
 Granular cache flow: pre-fetch nodes → compute hashes → compare with cached → filter to changed only.
 
-`ExportCheckpoint` / `CheckpointTracker` — resume batch from last successful config on failure.
+`BatchCore` (pure) + `BatchSession` (effects) — save the cache and `BatchCheckpoint` after each config. See `.claude/rules/batch-processing.md`.
+`ExportCheckpoint` / `CheckpointTracker` — per-file resume, not wired to the export commands.
 
 ### Download Pipeline
 

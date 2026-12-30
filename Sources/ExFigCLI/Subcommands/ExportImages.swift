@@ -67,9 +67,8 @@ extension ExFigCommand {
         /// Result of images export for batch mode integration.
         struct ImagesExportResult {
             let count: Int
-            let computedHashes: [String: [String: String]]
             let granularCacheStats: GranularCacheStats?
-            let fileVersions: [FileVersionInfo]?
+            let record: ExportRecord?
         }
 
         /// Performs the actual export and returns the number of exported images.
@@ -108,7 +107,7 @@ extension ExFigCommand {
                     cacheOptions: cacheOptions,
                     configCacheEnabled: options.params.common?.cache?.isEnabled ?? false,
                     configCachePath: options.params.common?.cache?.path,
-                    assetType: "Images",
+                    configPath: options.input, asset: .images, filter: filter,
                     ui: ui,
                     logger: logger,
                     batchMode: batchMode
@@ -117,17 +116,16 @@ extension ExFigCommand {
 
             guard case let .proceed(trackingManager, fileVersions) = versionCheck else {
                 return ImagesExportResult(
-                    count: 0, computedHashes: [:], granularCacheStats: nil, fileVersions: nil
+                    count: 0, granularCacheStats: nil, record: nil
                 )
             }
 
             // Setup granular cache
             let configCacheEnabled = options.params.common?.cache?.isEnabled ?? false
-            let granularCacheSetup = try GranularCacheHelper.setup(
+            let granularCacheSetup = GranularCacheHelper.setup(
                 trackingManager: trackingManager,
                 cacheOptions: cacheOptions,
                 configCacheEnabled: configCacheEnabled,
-                params: options.params,
                 ui: ui
             )
             let granularCacheEnabled = granularCacheSetup.enabled
@@ -207,20 +205,9 @@ extension ExFigCommand {
                 allComputedHashes = HashMerger.merge(allComputedHashes, result.hashes)
             }
 
-            // Update cache after successful export
-            try VersionTrackingHelper.updateCacheIfNeeded(
-                manager: trackingManager, versions: fileVersions
+            let record = try VersionTrackingHelper.recordExport(
+                manager: trackingManager, versions: fileVersions, nodeHashes: allComputedHashes, filter: filter
             )
-
-            // Update granular cache node hashes (no-op in batch mode)
-            if granularCacheEnabled {
-                for (fileId, hashes) in allComputedHashes where !hashes.isEmpty {
-                    try trackingManager.updateNodeHashes(fileId: fileId, hashes: hashes)
-                }
-            }
-
-            // Convert NodeId keys to String for batch result
-            let stringHashes = HashMerger.convertToStringKeys(allComputedHashes)
 
             // Build granular cache stats if granular cache was used
             let stats: GranularCacheStats? =
@@ -230,9 +217,8 @@ extension ExFigCommand {
 
             return ImagesExportResult(
                 count: totalImages,
-                computedHashes: stringHashes,
                 granularCacheStats: stats,
-                fileVersions: batchMode ? fileVersions : nil
+                record: record
             )
         }
     }

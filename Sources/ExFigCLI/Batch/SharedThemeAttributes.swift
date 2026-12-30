@@ -5,6 +5,9 @@ import Foundation
 /// In batch mode, multiple configs may export to the same `attrs.xml` and `styles.xml` files.
 /// This struct captures one config's contribution for later merging.
 public struct ThemeAttributesCollection: Sendable {
+    /// Path of the config that made this collection.
+    public let configPath: String
+
     /// Theme name used in markers (e.g., "Theme.MyApp.Main").
     public let themeName: String
 
@@ -33,6 +36,7 @@ public struct ThemeAttributesCollection: Sendable {
     public let autoCreateMarkers: Bool
 
     public init(
+        configPath: String,
         themeName: String,
         markerStart: String,
         markerEnd: String,
@@ -43,6 +47,7 @@ public struct ThemeAttributesCollection: Sendable {
         stylesNightFile: URL?,
         autoCreateMarkers: Bool
     ) {
+        self.configPath = configPath
         self.themeName = themeName
         self.markerStart = markerStart
         self.markerEnd = markerEnd
@@ -87,6 +92,11 @@ public actor SharedThemeAttributesCollector {
     /// Get all collected theme attributes.
     public func getAll() -> [ThemeAttributesCollection] {
         collections
+    }
+
+    /// Whether the config added a collection.
+    public func hasCollections(from configPath: String) -> Bool {
+        collections.contains { $0.configPath == configPath }
     }
 
     /// Check if any collections have been added.

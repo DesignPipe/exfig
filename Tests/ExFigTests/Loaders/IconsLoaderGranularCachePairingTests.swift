@@ -43,7 +43,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
         mockClient.setResponse(allImageUrls, for: ImageEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let granularManager = GranularCacheManager(client: mockClient, cache: cache)
         let params = PKLConfig.make(
@@ -59,7 +59,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
         XCTAssertEqual(firstResult.dark?.count, 2)
 
         for (fileId, hashes) in firstResult.computedHashes {
-            cache.updateNodeHashes(fileId: fileId, hashes: hashes)
+            cache.files[fileId]?.nodeHashes = hashes
         }
 
         // Modify ONLY dark version
@@ -106,7 +106,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
         mockClient.setResponse(imageUrls, for: ImageEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let granularManager = GranularCacheManager(client: mockClient, cache: cache)
         let params = PKLConfig.make(
@@ -118,7 +118,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
 
         let firstResult = try await loader.loadWithGranularCache()
         for (fileId, hashes) in firstResult.computedHashes {
-            cache.updateNodeHashes(fileId: fileId, hashes: hashes)
+            cache.files[fileId]?.nodeHashes = hashes
         }
 
         var modifiedNodes = nodes
@@ -154,7 +154,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
         mockClient.setResponse(imageUrls, for: ImageEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let granularManager = GranularCacheManager(client: mockClient, cache: cache)
         let params = PKLConfig.make(
@@ -169,7 +169,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
         XCTAssertTrue(firstResult.dark?.isEmpty ?? true)
 
         for (fileId, hashes) in firstResult.computedHashes {
-            cache.updateNodeHashes(fileId: fileId, hashes: hashes)
+            cache.files[fileId]?.nodeHashes = hashes
         }
 
         var modifiedNodes = nodes
@@ -202,7 +202,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
         mockClient.setResponse([NodeId: ImagePath?](), for: ImageEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let granularManager = GranularCacheManager(client: mockClient, cache: cache)
         let params = PKLConfig.make(
@@ -214,7 +214,7 @@ final class IconsLoaderGranularCachePairingTests: XCTestCase {
 
         let firstResult = try await loader.loadWithGranularCache()
         for (fileId, hashes) in firstResult.computedHashes {
-            cache.updateNodeHashes(fileId: fileId, hashes: hashes)
+            cache.files[fileId]?.nodeHashes = hashes
         }
 
         let granularManager2 = GranularCacheManager(client: mockClient, cache: cache)

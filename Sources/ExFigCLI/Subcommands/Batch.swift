@@ -248,9 +248,21 @@ extension ExFigCommand {
             // request up to `resolved.maxRetries` times before failing the config.
             let retryPolicy = RetryPolicy(maxRetries: resolved.failFast ? 0 : resolved.maxRetries)
 
-            // Load cache for smart pre-fetch optimization (version checking)
-            // This allows skipping heavy Components API calls when file version is unchanged
-            let cacheForVersionCheck = loadCacheForVersionCheck()
+            let cacheFile = ExportCacheStore.resolvePath(customPath: cachePath)
+            let session = BatchSession(
+                checkpoint: checkpoint, directory: workingDirectory, cachePath: cacheFile, ui: ui
+            )
+            await session.send(.started(
+                configs: Set(configs.map(\.url.path)),
+                completed: checkpoint.completedConfigs,
+                cache: isCacheEnabled ? ExportCacheStore.load(from: cacheFile) : nil,
+                forgotten: force ? Set(configs.map {
+                    ExportConsumer.configKey(for: $0.url.path, cachePath: cacheFile)
+                }) : []
+            ))
+            let sharedGranularCache = await session.state.cache.map {
+                SharedGranularCache(cache: $0, cachePath: cacheFile)
+            }
 
             // Pre-fetch file versions and components if cache is enabled (optimization)
             // Smart two-phase pre-fetch:
@@ -264,7 +276,7 @@ extension ExFigCommand {
                 verbose: globalOptions.verbose,
                 rateLimiter: rateLimiter,
                 retryPolicy: retryPolicy,
-                cache: cacheForVersionCheck
+                cache: sharedGranularCache
             )
             let preFetchResult = await FileVersionPreFetcher.preFetchWithComponents(
                 configuration: preFetchConfig,
@@ -272,9 +284,6 @@ extension ExFigCommand {
             )
             let preFetchedVersions = preFetchResult.versions
             let preFetchedComponents = preFetchResult.components
-
-            // Pre-load granular cache if enabled (uses same cache data if already loaded)
-            let sharedGranularCache: SharedGranularCache? = prepareSharedGranularCache()
 
             // Phase 3: Pre-fetch nodes for granular cache if enabled
             // This avoids redundant Nodes API calls when multiple configs reference same file
@@ -327,7 +336,6 @@ extension ExFigCommand {
             }
 
             let executor = BatchExecutor(maxParallel: resolved.parallel, failFast: resolved.failFast)
-            let checkpointManager = CheckpointManager(checkpoint: checkpoint, directory: workingDirectory)
             let runnerFactory = makeRunnerFactory(
                 rateLimiter: rateLimiter,
                 retryPolicy: retryPolicy,
@@ -356,11 +364,12 @@ extension ExFigCommand {
             )
 
             // SINGLE withValue scope - no nesting!
-            let result: BatchResult = await BatchSharedState.$current.withValue(batchState) {
+            var result: BatchResult = await BatchSharedState.$current.withValue(batchState) {
                 await executeWithProgressUpdates(
                     executor: executor,
                     configs: configs,
-                    checkpointManager: checkpointManager,
+                    session: session,
+                    themeCollector: themeAttributesCollector,
                     runnerFactory: runnerFactory,
                     progressView: progressView,
                     rateLimiter: rateLimiter,
@@ -374,13 +383,18 @@ extension ExFigCommand {
             // Check for updates once at the end (suppressed during individual exports)
             await checkForUpdate(logger: logger)
 
-            // After batch: merge all computed hashes and save once
-            if let sharedCache = sharedGranularCache {
-                saveGranularCacheAfterBatch(result: result, sharedCache: sharedCache, ui: ui)
-            }
+            // After batch: merge theme attributes from all configs into shared files.
+            // Only then the exports of these configs are complete.
+            let merge = await mergeThemeAttributesAfterBatch(collector: themeAttributesCollector, ui: ui)
+            await session.send(.sharedFilesWritten(
+                failed: Set(merge.failed.keys), incomplete: merge.incomplete
+            ))
+            await session.send(.finished)
+            result = result.failing(merge.failed)
 
-            // After batch: merge theme attributes from all configs into shared files
-            await mergeThemeAttributesAfterBatch(collector: themeAttributesCollector, ui: ui)
+            if globalOptions.verbose, sharedGranularCache != nil {
+                displayCacheSummary(result: result, ui: ui)
+            }
 
             return (result, rateLimiter)
         }
@@ -389,7 +403,8 @@ extension ExFigCommand {
         private func executeWithProgressUpdates( // swiftlint:disable:this function_parameter_count
             executor: BatchExecutor,
             configs: [ConfigFile],
-            checkpointManager: CheckpointManager,
+            session: BatchSession,
+            themeCollector: SharedThemeAttributesCollector,
             runnerFactory: @escaping @Sendable (ConfigFile) -> BatchConfigRunner,
             progressView: BatchProgressView,
             rateLimiter: SharedRateLimiter,
@@ -408,7 +423,17 @@ extension ExFigCommand {
             let result = await executor.execute(configs: configs) { configFile in
                 let runner = runnerFactory(configFile)
                 let configResult = await runner.process(configFile: configFile, ui: ui)
-                await checkpointManager.update(for: configFile, result: configResult)
+                let path = configFile.url.path
+                switch configResult {
+                case let .success(_, stats):
+                    await session.send(.exported(
+                        config: path,
+                        records: stats.records,
+                        needsSharedFiles: themeCollector.hasCollections(from: path)
+                    ))
+                case .failure:
+                    await session.send(.failed(config: path))
+                }
                 return configResult
             }
 
@@ -513,32 +538,9 @@ extension ExFigCommand {
             }
         }
 
-        /// Prepares shared granular cache for batch mode.
-        /// Creates cache when --cache is enabled (for file versions), granular node hashes only when
-        /// --experimental-granular-cache.
-        private func prepareSharedGranularCache() -> SharedGranularCache? {
-            // Create cache when --cache is enabled (for file versions tracking)
-            // Node hashes are only used when --experimental-granular-cache is also set
-            guard cache, !noCache else { return nil }
-
-            let resolvedCachePath = ImageTrackingCache.resolvePath(customPath: cachePath)
-            var cacheData = ImageTrackingCache.load(from: resolvedCachePath)
-
-            // Clear all node hashes when --force is set (forces full re-export)
-            if force {
-                cacheData.clearAllNodeHashes()
-            }
-
-            return SharedGranularCache(cache: cacheData, cachePath: resolvedCachePath)
-        }
-
-        /// Loads cache for smart pre-fetch optimization (version checking).
-        /// Returns cache data for version comparison, even when granular cache is disabled.
-        private func loadCacheForVersionCheck() -> ImageTrackingCache? {
-            guard cache, !noCache else { return nil }
-
-            let resolvedCachePath = ImageTrackingCache.resolvePath(customPath: cachePath)
-            return ImageTrackingCache.load(from: resolvedCachePath)
+        /// Same rule as `CacheOptions.isEnabled(configEnabled:)`: `--force` also updates the cache.
+        private var isCacheEnabled: Bool {
+            (cache || force) && !noCache
         }
 
         /// Pre-fetch nodes for granular cache optimization if enabled.
@@ -582,47 +584,11 @@ extension ExFigCommand {
             }
         }
 
-        /// Saves granular cache after batch completes by merging all computed hashes.
-        private func saveGranularCacheAfterBatch(
-            result: BatchResult,
-            sharedCache: SharedGranularCache,
-            ui: TerminalUI
-        ) {
-            var updatedCache = sharedCache.cache
-
-            // Merge file versions and computed hashes from all successful configs
-            for success in result.successes {
-                for version in success.stats.fileVersions ?? [] {
-                    updatedCache.updateFileVersion(
-                        fileId: version.fileId,
-                        version: version.currentVersion,
-                        fileName: version.fileName
-                    )
-                }
-
-                // Node hashes are only saved when --experimental-granular-cache is enabled
-                if experimentalGranularCache {
-                    for (fileId, hashes) in success.stats.computedNodeHashes {
-                        let nodeHashes = Dictionary(uniqueKeysWithValues: hashes.map { ($0.key, $0.value) })
-                        updatedCache.updateNodeHashes(fileId: fileId, hashes: nodeHashes)
-                    }
-                }
-            }
-
-            do {
-                try updatedCache.save(to: sharedCache.cachePath)
-                if globalOptions.verbose {
-                    let fileCount = updatedCache.files.count
-                    if experimentalGranularCache {
-                        let totalHashes = result.totalStats.computedNodeHashes.values.reduce(0) { $0 + $1.count }
-                        ui.info("Cache saved: \(fileCount) file versions, \(totalHashes) node hashes")
-                    } else {
-                        ui.info("Cache saved: \(fileCount) file versions")
-                    }
-                }
-            } catch {
-                ui.error("Failed to save cache: \(error.localizedDescription)")
-            }
+        private func displayCacheSummary(result: BatchResult, ui: TerminalUI) {
+            let files = result.totalStats.records.flatMap(\.files)
+            let hashes = files.reduce(0) { $0 + ($1.value.nodeHashes?.count ?? 0) }
+            let suffix = experimentalGranularCache ? ", \(hashes) node hashes" : ""
+            ui.info("Cache saved: \(Set(files.map(\.key)).count) file versions\(suffix)")
         }
 
         /// Merges theme attributes from all configs into shared files after batch completes.
@@ -633,9 +599,10 @@ extension ExFigCommand {
         private func mergeThemeAttributesAfterBatch(
             collector: SharedThemeAttributesCollector,
             ui: TerminalUI
-        ) async {
+        ) async -> ThemeMergeResult {
+            var merge = ThemeMergeResult()
             let collections = await collector.getAll()
-            guard !collections.isEmpty else { return }
+            guard !collections.isEmpty else { return merge }
 
             // Group collections by target file URL
             var fileGroups: [(
@@ -670,19 +637,36 @@ extension ExFigCommand {
 
             // Update all files with their theme sections
             for group in fileGroups {
-                updateSharedThemeAttributesFile(
+                merge.add(updateSharedThemeAttributesFile(
                     url: group.url,
                     collections: group.collections,
                     contentKeyPath: group.keyPath,
                     isAttrsFile: group.isAttrs,
                     ui: ui
-                )
+                ))
             }
 
             if globalOptions.verbose {
                 let uniqueFiles = Set(fileGroups.map(\.url))
                 ui.info("Theme attributes: merged \(collections.count) configs into \(uniqueFiles.count) files")
             }
+            return merge
+        }
+
+        /// Makes a minimal attrs.xml with the markers of the collection.
+        private func makeAttrsFile(for collection: ThemeAttributesCollection) -> String {
+            let updater = MarkerFileUpdater(
+                markerStart: collection.markerStart,
+                markerEnd: collection.markerEnd,
+                themeName: collection.themeName
+            )
+            return """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                \(updater.fullStartMarker)
+                \(updater.fullEndMarker)
+            </resources>
+            """
         }
 
         /// Updates a single shared theme attributes file with multiple theme sections.
@@ -692,7 +676,10 @@ extension ExFigCommand {
             contentKeyPath: KeyPath<ThemeAttributesCollection, String>,
             isAttrsFile: Bool,
             ui: TerminalUI
-        ) {
+        ) -> ThemeMergeResult {
+            var merge = ThemeMergeResult()
+            let configs = collections.map(\.configPath)
+
             // Ensure directory exists
             let directory = url.deletingLastPathComponent()
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -704,7 +691,8 @@ extension ExFigCommand {
                     fileContent = try String(contentsOf: url, encoding: .utf8)
                 } catch {
                     ui.error("Failed to read \(url.lastPathComponent): \(error.localizedDescription)")
-                    return
+                    merge.fail(configs, error: error)
+                    return merge
                 }
             } else {
                 // Check if any collection allows auto-create
@@ -712,21 +700,10 @@ extension ExFigCommand {
                     ui.warning(
                         .themeAttributesFileNotFound(file: url.lastPathComponent)
                     )
-                    return
+                    merge.incomplete.formUnion(configs)
+                    return merge
                 }
-                // Create minimal attrs.xml with markers
-                let updater = MarkerFileUpdater(
-                    markerStart: firstAutoCreate.markerStart,
-                    markerEnd: firstAutoCreate.markerEnd,
-                    themeName: firstAutoCreate.themeName
-                )
-                fileContent = """
-                <?xml version="1.0" encoding="utf-8"?>
-                <resources>
-                    \(updater.fullStartMarker)
-                    \(updater.fullEndMarker)
-                </resources>
-                """
+                fileContent = makeAttrsFile(for: firstAutoCreate)
             }
 
             // Update each theme section in sequence
@@ -749,6 +726,7 @@ extension ExFigCommand {
                     ui.error(
                         "Theme attributes skipped: marker not found, file=\(file), marker=\(marker)"
                     )
+                    merge.incomplete.insert(collection.configPath)
                 }
             }
 
@@ -757,7 +735,9 @@ extension ExFigCommand {
                 try Data(fileContent.utf8).write(to: url, options: .atomic)
             } catch {
                 ui.error("Failed to write \(url.lastPathComponent): \(error.localizedDescription)")
+                merge.fail(configs, error: error)
             }
+            return merge
         }
 
         private func handleResults(
@@ -785,14 +765,6 @@ extension ExFigCommand {
             }
 
             if result.failureCount == 0 {
-                do {
-                    try BatchCheckpoint.delete(from: workingDirectory)
-                } catch {
-                    let hint = "\(workingDirectory.path)/.exfig-checkpoint.json"
-                    ui.warning(
-                        "Failed to delete checkpoint: \(error.localizedDescription). Delete manually: \(hint)"
-                    )
-                }
                 if globalOptions.verbose {
                     ui.info("Checkpoint cleared (all configs completed successfully)")
                 }
@@ -931,28 +903,24 @@ extension ExFigCommand {
     }
 }
 
-// MARK: - Checkpoint Manager
+// MARK: - Theme Merge Result
 
-/// Actor for safely updating batch checkpoint from concurrent tasks.
-private actor CheckpointManager {
-    private var checkpoint: BatchCheckpoint
-    private let directory: URL
+/// Configs whose theme attributes are not in the shared files.
+private struct ThemeMergeResult {
+    /// The file could not be read or written.
+    var failed: [String: any Error] = [:]
+    /// The file or its marker is missing. The user must add it.
+    var incomplete: Set<String> = []
 
-    init(checkpoint: BatchCheckpoint, directory: URL) {
-        self.checkpoint = checkpoint
-        self.directory = directory
+    mutating func add(_ other: ThemeMergeResult) {
+        failed.merge(other.failed) { first, _ in first }
+        incomplete.formUnion(other.incomplete)
     }
 
-    func update(for config: ConfigFile, result: ConfigResult) {
-        switch result {
-        case .success:
-            checkpoint.markCompleted(config.url.path)
-        case .failure:
-            checkpoint.markFailed(config.url.path)
+    mutating func fail(_ configs: [String], error: any Error) {
+        for config in configs {
+            failed[config] = error
         }
-
-        // Save checkpoint after each update
-        try? checkpoint.save(to: directory)
     }
 }
 

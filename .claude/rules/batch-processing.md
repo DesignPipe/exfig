@@ -8,6 +8,26 @@ paths:
 
 This rule covers batch pre-fetch optimization, pipelined downloads, and the BatchSharedState architecture.
 
+## BatchCore: Cache and Checkpoint
+
+`BatchCore.update(state, event)` decides what a batch writes to the cache and to the checkpoint, and when.
+It is a pure function.
+`BatchSession` performs its effects.
+Do not save the cache or the checkpoint in a different place.
+
+```
+ configs ──► exported / failed ──► BatchCore.update ──► saveCache, saveCheckpoint
+ theme files ──► sharedFilesWritten ──►     │      ──► deleteCheckpoint (only when all configs are complete)
+```
+
+- A config with theme attributes is complete only after the shared XML files are written.
+- A failed write of a shared file fails its configs, so the exit code is not 0.
+- A missing marker does not fail the batch, but the config is not in the cache and not in the checkpoint.
+
+`BatchCoreWalkTests` visits each state of a small world (two configs, one Figma file, a process that can stop
+between two effects) with the real `update`.
+When you change `BatchCore`, change `BatchWorld` too, and break the code on purpose to see the walk fail.
+
 ## BatchSharedState Architecture
 
 All batch mode state is consolidated into a single `BatchSharedState` actor with ONE `@TaskLocal`.

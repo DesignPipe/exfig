@@ -134,11 +134,11 @@ public struct iOSImagesExporter: ImagesExporter {
             append: context.filter != nil
         )
 
-        if context.filter == nil, !useGranularCache {
-            try? FileManager.default.removeItem(atPath: assetsURL.path)
-        }
-
         let localFiles = try await context.downloadFiles(localAndRemoteFiles, progressTitle: "Downloading images")
+
+        if context.filter == nil, !useGranularCache {
+            context.outputCleaner.clean(assetsURL)
+        }
 
         try await context.withSpinner("Writing files to Xcode project...") {
             try context.writeFiles(localFiles)
@@ -211,11 +211,12 @@ public struct iOSImagesExporter: ImagesExporter {
             append: context.filter != nil
         )
 
-        if context.filter == nil, !useGranularCache {
-            try? FileManager.default.removeItem(atPath: assetsURL.path)
-        }
-
         var localFiles = try await context.downloadFiles(localAndRemoteFiles, progressTitle: "Downloading images")
+
+        // Clean before the conversion: the converter writes the HEIC files into the assets directory.
+        if context.filter == nil, !useGranularCache {
+            context.outputCleaner.clean(assetsURL)
+        }
 
         let pngFiles = localFiles.filter { $0.destination.file.pathExtension == "png" }
         if !pngFiles.isEmpty {
@@ -295,10 +296,6 @@ public struct iOSImagesExporter: ImagesExporter {
         let svgRemoteFiles = iOSImagesExporterHelpers.makeSVGRemoteFiles(imagePairs: imagePairs, assetsURL: assetsURL)
         let downloadedSVGs = try await context.downloadFiles(svgRemoteFiles, progressTitle: "Downloading SVGs")
 
-        if context.filter == nil, !useGranularCache {
-            try? FileManager.default.removeItem(atPath: assetsURL.path)
-        }
-
         let scales = entry.effectiveScales
         let rasterFiles = try await context.rasterizeSVGs(
             downloadedSVGs, scales: scales, to: outputFormat,
@@ -322,6 +319,10 @@ public struct iOSImagesExporter: ImagesExporter {
         let folderContentsFile = iOSImagesExporterHelpers.makeFolderContentsJson(assetsURL: assetsURL)
 
         let filesToWrite = rasterFiles + contentsJsonFiles + extensionFiles + [folderContentsFile]
+        if context.filter == nil, !useGranularCache {
+            context.outputCleaner.clean(assetsURL)
+        }
+
         try await context.withSpinner("Writing files to Xcode project...") {
             try context.writeFiles(filesToWrite)
         }

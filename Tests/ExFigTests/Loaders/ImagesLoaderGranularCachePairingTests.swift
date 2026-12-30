@@ -70,7 +70,7 @@ final class ImagesLoaderGranularCachePairingTests: XCTestCase {
         mockClient.setResponse(makeImageURLs(for: components), for: ImageEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let params = PKLConfig.make(
             lightFileId: "file123", imagesFrameName: "InDrive",
@@ -86,7 +86,7 @@ final class ImagesLoaderGranularCachePairingTests: XCTestCase {
         XCTAssertEqual(firstResult.dark?.count, 2)
 
         for (fileId, hashes) in firstResult.computedHashes {
-            cache.updateNodeHashes(fileId: fileId, hashes: hashes)
+            cache.files[fileId]?.nodeHashes = hashes
         }
 
         // Modify ONLY the dark version of illuHome — a designer tweak to the dark variant.

@@ -48,6 +48,7 @@ final class FlutterIconsExporterTests: XCTestCase {
 
 /// Mock IconsExportContext for testing.
 struct MockFlutterIconsExportContext: IconsExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

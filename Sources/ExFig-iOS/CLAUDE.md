@@ -93,7 +93,10 @@ All asset types support dark variants via `AssetPair<T>`. Pattern:
 
 ### Output Cleanup
 
-Exporters remove old output dirs (`FileManager.removeItem`) before writing when:
+Exporters remove old output dirs (`context.outputCleaner.clean(_:)`) when the new files are ready,
+after the download and the conversion, so a failure before that point keeps the old assets.
+Exception: PNG → HEIC cleans before the conversion, because the converter writes into the assets directory.
+They clean only when:
 
 - `context.filter == nil` (full export, not filtered)
 - `useGranularCache == false`

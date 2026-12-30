@@ -184,16 +184,17 @@ public struct iOSIconsExporter: IconsExporter {
             append: context.filter != nil
         )
 
-        // 4. Clean up old assets (only if not using filter and not granular cache)
-        if context.filter == nil, !useGranularCache {
-            try? FileManager.default.removeItem(atPath: assetsURL.path)
-        }
-
-        // 5. Download remote files
+        // 4. Download remote files
         let localFiles = try await context.downloadFiles(
             localAndRemoteFiles,
             progressTitle: "Downloading icons"
         )
+
+        // 5. Clean up old assets (only if not using filter and not granular cache).
+        // Do this after the download: a failed download must keep the old assets.
+        if context.filter == nil, !useGranularCache {
+            context.outputCleaner.clean(assetsURL)
+        }
 
         // 6. Write files
         try await context.withSpinner("Writing files to Xcode project...") {

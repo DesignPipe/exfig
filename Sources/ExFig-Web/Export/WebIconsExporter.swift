@@ -100,7 +100,7 @@ public struct WebIconsExporter: IconsExporter {
 
         // Clear output directory if not filtering
         if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: svgDir.path)
+            context.outputCleaner.clean(svgDir)
         }
 
         let filesToWrite = allFiles
