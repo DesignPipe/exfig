@@ -322,7 +322,7 @@ struct BatchConfigRunner {
             let effectiveTimeout: TimeInterval? = cliTimeout.map { TimeInterval($0) }
 
             let baseClient = try FigmaClient(
-                accessToken: options.requireFigmaToken(),
+                credential: options.requireFigmaCredential(),
                 timeout: effectiveTimeout
             )
 

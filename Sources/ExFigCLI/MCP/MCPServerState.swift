@@ -15,11 +15,11 @@
                 return client
             }
 
-            guard let token = ProcessInfo.processInfo.environment["FIGMA_PERSONAL_TOKEN"] else {
+            guard let credential = FigmaCredential.fromEnvironment() else {
                 throw ExFigError.accessTokenNotFound
             }
 
-            let baseClient = FigmaClient(accessToken: token, timeout: nil)
+            let baseClient = FigmaClient(credential: credential, timeout: nil)
             let limiter = SharedRateLimiter(requestsPerMinute: 10)
             let retryPolicy = RetryPolicy(maxRetries: 4)
 

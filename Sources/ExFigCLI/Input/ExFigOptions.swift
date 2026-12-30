@@ -1,14 +1,15 @@
 import ArgumentParser
 import ExFigConfig
+import FigmaAPI
 import Foundation
 
 /// Command-line options for ExFig commands.
 ///
 /// This type is used with swift-argument-parser's `@OptionGroup` property wrapper.
-/// The `accessToken` and `params` properties are populated during `validate()`,
+/// The `params` property is populated during `validate()`,
 /// which is called automatically by swift-argument-parser before `run()`.
 ///
-/// - Important: Do not access `accessToken` or `params` before validation completes.
+/// - Important: Do not access `params` before validation completes.
 struct ExFigOptions: ParsableArguments {
     /// Default config filename for new projects.
     static let defaultConfigFilename = "exfig.pkl"
@@ -24,9 +25,11 @@ struct ExFigOptions: ParsableArguments {
 
     // MARK: - Validated Properties
 
-    /// Figma personal access token from FIGMA_PERSONAL_TOKEN environment variable.
-    /// Populated during `validate()`. May be `nil` if not set (validated lazily when needed).
-    private(set) var accessToken: String?
+    /// Figma credential from the FIGMA_OAUTH_TOKEN or FIGMA_PERSONAL_TOKEN environment variable.
+    /// `nil` if neither is set (validated lazily when needed).
+    var credential: FigmaCredential? {
+        .fromEnvironment()
+    }
 
     /// Parsed configuration from the PKL input file.
     /// Populated during `validate()`.
@@ -35,8 +38,6 @@ struct ExFigOptions: ParsableArguments {
     // MARK: - Validation
 
     mutating func validate() throws {
-        accessToken = ProcessInfo.processInfo.environment["FIGMA_PERSONAL_TOKEN"]
-
         let configPath = try resolveConfigPath()
         params = try readParams(at: configPath)
     }
@@ -45,25 +46,23 @@ struct ExFigOptions: ParsableArguments {
     /// when the caller (e.g. `BatchSettingsResolver`) already loaded the same config.
     ///
     /// Behaves as a drop-in replacement for `validate()`:
-    /// 1. Reads `FIGMA_PERSONAL_TOKEN` from the environment (same as `validate()`).
-    /// 2. Resolves the config path so any future validation rule added to `validate()` that
+    /// 1. Resolves the config path so any future validation rule added to `validate()` that
     ///    inspects `input` still applies (matches `validate()` precondition surface).
-    /// 3. Skips PKL evaluation by reusing the supplied module.
+    /// 2. Skips PKL evaluation by reusing the supplied module.
     ///
     /// Throws the same errors as `validate()` for path resolution failures.
     mutating func validateUsing(preloadedModule module: ExFig.ModuleImpl) throws {
-        accessToken = ProcessInfo.processInfo.environment["FIGMA_PERSONAL_TOKEN"]
         _ = try resolveConfigPath()
         params = module
     }
 
-    /// Returns the Figma access token, or throws if not set.
+    /// Returns the Figma credential, or throws if not set.
     /// Call this only when the current operation requires Figma API access.
-    func requireFigmaToken() throws -> String {
-        guard let accessToken else {
+    func requireFigmaCredential() throws -> FigmaCredential {
+        guard let credential else {
             throw ExFigError.accessTokenNotFound
         }
-        return accessToken
+        return credential
     }
 
     // MARK: - Private Helpers

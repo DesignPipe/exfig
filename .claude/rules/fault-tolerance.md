@@ -64,7 +64,7 @@ var faultToleranceOptions: HeavyFaultToleranceOptions  // For heavy download com
 // 2. Get client using resolveClient() helper (supports batch mode injection)
 // Note: CLI timeout in options takes precedence over config timeout
 let client = resolveClient(
-    accessToken: options.accessToken,
+    credential: options.credential,
     timeout: options.params.figma.timeout,
     options: faultToleranceOptions,
     ui: ui

@@ -1,5 +1,5 @@
 {
-  "originHash" : "b976411efee2462c72cec1f31b7b22c97df23128969d2aa8510633e5dd81697e",
+  "originHash" : "016512b486be6df7554d5734fa984cdba451eedef417e76672dae1874894b1f8",
   "pins" : [
     {
       "identity" : "aexml",
@@ -166,10 +166,9 @@
     {
       "identity" : "swift-figma-api",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/DesignPipe/swift-figma-api.git",
+      "location" : "https://github.com/StanislavPlotnikov-inDriver/swift-figma-api.git",
       "state" : {
-        "revision" : "4aa3b4fa889c4a2da85b7392e4c37d1f1a9928e3",
-        "version" : "0.4.1"
+        "revision" : "be5932d410363bf25ae9c2367847fe4e94ab3828"
       }
     },
     {

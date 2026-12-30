@@ -31,7 +31,7 @@ extension ExFigCommand.Download {
 
             let figmaParams = options.params.figma
             let baseClient = try FigmaClient(
-                accessToken: options.requireFigmaToken(),
+                credential: options.requireFigmaCredential(),
                 timeout: faultToleranceOptions.timeout.map(TimeInterval.init) ?? figmaParams?.timeout
             )
             let rateLimiter = faultToleranceOptions.createRateLimiter(configValue: figmaParams?.rateLimit)

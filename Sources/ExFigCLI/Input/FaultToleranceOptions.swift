@@ -307,12 +307,12 @@ extension HeavyFaultToleranceOptions: RateLimitClientFactory {}
 /// Resolves a Figma API client, using injected client if available (batch mode)
 /// or creating a new rate-limited client (standalone command mode).
 ///
-/// When `accessToken` is nil (no `FIGMA_PERSONAL_TOKEN`), returns ``NoTokenFigmaClient`` —
+/// When `credential` is nil (no `FIGMA_OAUTH_TOKEN` or `FIGMA_PERSONAL_TOKEN`), returns ``NoTokenFigmaClient`` —
 /// a fail-fast client that throws on any request. Non-Figma sources (Penpot, tokens-file)
 /// never call it, so pure-Penpot workflows work without Figma credentials.
 ///
 /// - Parameters:
-///   - accessToken: Figma personal access token (nil when using non-Figma sources only).
+///   - credential: Figma credential (nil when using non-Figma sources only).
 ///   - timeout: Request timeout interval from config (optional, uses FigmaClient default if nil).
 ///   - rateLimit: Config-supplied `figma.rateLimit` (optional). CLI `--rate-limit` overrides.
 ///   - maxRetries: Config-supplied `figma.maxRetries` (optional). CLI `--max-retries` overrides.
@@ -322,7 +322,7 @@ extension HeavyFaultToleranceOptions: RateLimitClientFactory {}
 ///
 /// Precedence (per knob): CLI flag > config value > built-in default.
 func resolveClient(
-    accessToken: String?,
+    credential: FigmaCredential?,
     timeout: TimeInterval?,
     rateLimit configRateLimit: Int? = nil,
     maxRetries configMaxRetries: Int? = nil,
@@ -332,7 +332,7 @@ func resolveClient(
     if let injectedClient = InjectedClientStorage.client {
         return injectedClient
     }
-    guard let accessToken else {
+    guard let credential else {
         // No Figma token — return a client that throws on any call.
         // Non-Figma sources (Penpot, tokens-file) never call it.
         // SourceFactory also guards the .figma branch with accessTokenNotFound.
@@ -340,7 +340,7 @@ func resolveClient(
     }
     // CLI timeout takes precedence over config timeout
     let effectiveTimeout: TimeInterval? = options.timeout.map { TimeInterval($0) } ?? timeout
-    let baseClient = FigmaClient(accessToken: accessToken, timeout: effectiveTimeout)
+    let baseClient = FigmaClient(credential: credential, timeout: effectiveTimeout)
     let rateLimiter = options.createRateLimiter(configValue: configRateLimit)
     let effectiveMaxRetries = options.effectiveMaxRetries(configValue: configMaxRetries, ui: ui)
     return options.createRateLimitedClient(
@@ -364,7 +364,7 @@ func resolveClient(
 
 /// A Figma API client placeholder that throws `accessTokenNotFound` on any request.
 ///
-/// Used when `FIGMA_PERSONAL_TOKEN` is not set. Non-Figma sources (Penpot, tokens-file)
+/// Used when no Figma token is set. Non-Figma sources (Penpot, tokens-file)
 /// never call this client. If accidentally invoked, the error message clearly tells the user
 /// to set the token — instead of making real HTTP requests with an invalid token.
 final class NoTokenFigmaClient: Client, @unchecked Sendable {

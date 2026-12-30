@@ -1,5 +1,6 @@
 import ArgumentParser
 import ExFigCore
+import FigmaAPI
 import Foundation
 
 /// Image format for download command
@@ -203,9 +204,9 @@ struct DownloadOptions: ParsableArguments {
         effectiveFormat == .svg || effectiveFormat == .pdf
     }
 
-    /// Returns the Figma access token from environment
-    var accessToken: String? {
-        ProcessInfo.processInfo.environment["FIGMA_PERSONAL_TOKEN"]
+    /// Returns the Figma credential from environment
+    var credential: FigmaCredential? {
+        .fromEnvironment()
     }
 
     /// Returns the output directory URL (nil if outputPath not set)

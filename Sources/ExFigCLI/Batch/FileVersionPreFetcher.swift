@@ -88,13 +88,13 @@ struct FileVersionPreFetcher {
         }
 
         // Get access token
-        guard let token = ProcessInfo.processInfo.environment["FIGMA_PERSONAL_TOKEN"] else {
+        guard let credential = FigmaCredential.fromEnvironment() else {
             // Token missing, let individual configs handle this error
             return nil
         }
 
         // Create rate-limited client for pre-fetch
-        let baseClient = FigmaClient(accessToken: token, timeout: nil)
+        let baseClient = FigmaClient(credential: credential, timeout: nil)
         let client = RateLimitedClient(
             client: baseClient,
             rateLimiter: configuration.rateLimiter,
@@ -176,11 +176,11 @@ struct FileVersionPreFetcher {
         configuration: PreFetchConfiguration,
         ui: TerminalUI
     ) -> FileVersionPreFetcher? {
-        guard let token = ProcessInfo.processInfo.environment["FIGMA_PERSONAL_TOKEN"] else {
+        guard let credential = FigmaCredential.fromEnvironment() else {
             return nil
         }
 
-        let baseClient = FigmaClient(accessToken: token, timeout: nil)
+        let baseClient = FigmaClient(credential: credential, timeout: nil)
         let client = RateLimitedClient(
             client: baseClient,
             rateLimiter: configuration.rateLimiter,
