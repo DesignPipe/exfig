@@ -23,6 +23,7 @@ struct IconsExportContextImpl: IconsExportContextWithGranularCache {
     let configExecutionContext: ConfigExecutionContext?
     let granularCacheManager: GranularCacheManager?
     let platform: Platform
+    let outputCleaner = OutputDirectoryCleaner()
     let variablesCache: VariablesCache?
     let componentsCache: ComponentsCache?
 

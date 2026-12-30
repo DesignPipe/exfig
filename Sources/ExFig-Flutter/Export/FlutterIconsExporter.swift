@@ -66,13 +66,13 @@ public struct FlutterIconsExporter: IconsExporter {
         let remoteFiles = assetFiles.filter { $0.sourceURL != nil }
         let localFiles = try await context.downloadFiles(remoteFiles, progressTitle: "Downloading SVGs")
 
-        // Clear output directory if not filtering
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDirectory.path)
-        }
-
         // Write all files
         let allFiles = localFiles + [dartFile]
+
+        // Clear output directory if not filtering
+        if context.filter == nil {
+            context.outputCleaner.clean(assetsDirectory)
+        }
 
         try await context.withSpinner("Writing files to Flutter project...") {
             try context.writeFiles(allFiles)

@@ -116,11 +116,11 @@ private extension FlutterImagesExporter {
             scales: [1.0]
         )
 
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDirectory.path)
-        }
-
         let allFiles = localFiles + [dartFile]
+
+        if context.filter == nil {
+            context.outputCleaner.clean(assetsDirectory)
+        }
 
         try await context.withSpinner("Writing files to Flutter project...") {
             try context.writeFiles(allFiles)
@@ -154,10 +154,6 @@ private extension FlutterImagesExporter {
         )
 
         let assetsDirectory = URL(fileURLWithPath: entry.output)
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDirectory.path)
-        }
-
         let finalFiles = FlutterImagesHelpers.mapToFlutterScaleDirectories(
             webpFiles, assetsDirectory: assetsDirectory,
             onSkip: { context.warning("Skipped image '\($0)': no data after conversion") }
@@ -174,6 +170,10 @@ private extension FlutterImagesExporter {
         )
 
         let allFiles = finalFiles + [dartFile]
+
+        if context.filter == nil {
+            context.outputCleaner.clean(assetsDirectory)
+        }
 
         try await context.withSpinner("Writing files to Flutter project...") {
             try context.writeFiles(allFiles)
@@ -207,10 +207,6 @@ private extension FlutterImagesExporter {
         )
 
         let assetsDirectory = URL(fileURLWithPath: entry.output)
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDirectory.path)
-        }
-
         let finalFiles = FlutterImagesHelpers.mapToFlutterScaleDirectories(
             pngFiles, assetsDirectory: assetsDirectory,
             onSkip: { context.warning("Skipped image '\($0)': no data after conversion") }
@@ -227,6 +223,10 @@ private extension FlutterImagesExporter {
         )
 
         let allFiles = finalFiles + [dartFile]
+
+        if context.filter == nil {
+            context.outputCleaner.clean(assetsDirectory)
+        }
 
         try await context.withSpinner("Writing files to Flutter project...") {
             try context.writeFiles(allFiles)
@@ -261,10 +261,6 @@ private extension FlutterImagesExporter {
         )
 
         let assetsDirectory = URL(fileURLWithPath: entry.output)
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDirectory.path)
-        }
-
         let finalFiles = FlutterImagesHelpers.mapToFlutterScaleDirectories(
             localFiles, assetsDirectory: assetsDirectory,
             onSkip: { context.warning("Skipped image '\($0)': no data after conversion") }
@@ -281,6 +277,10 @@ private extension FlutterImagesExporter {
         )
 
         let allFiles = finalFiles + [dartFile]
+
+        if context.filter == nil {
+            context.outputCleaner.clean(assetsDirectory)
+        }
 
         try await context.withSpinner("Writing files to Flutter project...") {
             try context.writeFiles(allFiles)
@@ -326,11 +326,11 @@ private extension FlutterImagesExporter {
         let remoteFiles = assetFiles.filter { $0.sourceURL != nil }
         let localFiles = try await context.downloadFiles(remoteFiles, progressTitle: "Downloading images")
 
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDirectory.path)
-        }
-
         let allFiles = localFiles + [dartFile]
+
+        if context.filter == nil {
+            context.outputCleaner.clean(assetsDirectory)
+        }
 
         try await context.withSpinner("Writing files to Flutter project...") {
             try context.writeFiles(allFiles)

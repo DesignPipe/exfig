@@ -48,6 +48,7 @@ final class AndroidIconsExporterTests: XCTestCase {
 
 /// Mock IconsExportContext for testing.
 struct MockAndroidIconsExportContext: IconsExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

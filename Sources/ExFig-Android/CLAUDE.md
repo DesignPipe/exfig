@@ -97,7 +97,7 @@ All asset types support dark variants via `AssetPair`. Output directory pattern:
 
 - **Naming default:** Android uses `snake_case` (`.snakeCase`) for all asset names
 - **SVG fallback for images:** When `format == .svg` on ImagesEntry, `coreOutputFormat` returns `.png` — a warning is logged at the call site in `ExFigCLI/Subcommands/Export/AndroidImagesExport.swift`
-- **Output cleanup:** Exporters remove old output dirs before writing when `context.filter == nil` (full export). Filtered exports preserve existing files.
+- **Output cleanup:** Exporters call `context.outputCleaner.clean(_:)` directly before the write when `context.filter == nil` (full export). It cleans each directory one time, so parallel entries keep the files of each other. Filtered exports preserve existing files.
 - **Temp directory lifecycle:** SVG workflows create temp dirs with `UUID().uuidString`, write downloads there, convert, then clean up after writing final output.
 
 ## Modification Checklist

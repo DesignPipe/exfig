@@ -7,6 +7,10 @@ import Foundation
 /// Extends `ExportContext` with icons-specific functionality
 /// like loading icons from Figma frames and processing them.
 public protocol IconsExportContext: ExportContext {
+    /// Removes the previous output when the new files are ready.
+    /// The entries of one export share this object.
+    var outputCleaner: OutputDirectoryCleaner { get }
+
     /// Loads icons from a Figma frame.
     ///
     /// - Parameter source: Icons source configuration.

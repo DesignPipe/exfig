@@ -53,6 +53,7 @@ final class iOSImagesExporterTests: XCTestCase {
 
 /// Mock ImagesExportContext for testing.
 struct MockImagesExportContext: ImagesExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

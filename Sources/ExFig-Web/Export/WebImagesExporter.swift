@@ -71,7 +71,7 @@ public struct WebImagesExporter: ImagesExporter {
 
         // Clear output directory if not filtering
         if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: assetsDir.path)
+            context.outputCleaner.clean(assetsDir)
         }
 
         let filesToWrite = allFiles
