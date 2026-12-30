@@ -19,7 +19,9 @@ struct VersionTrackingConfig {
     let cacheOptions: CacheOptions
     let configCacheEnabled: Bool
     let configCachePath: String?
-    let assetType: String
+    /// Path of the config file, as the user gave it.
+    let configPath: String?
+    let asset: ExportConsumer.Asset
     let ui: TerminalUI
     let logger: Logger
     /// Whether running in batch mode (defers cache saves, uses shared granular cache).
@@ -31,7 +33,8 @@ struct VersionTrackingConfig {
         cacheOptions: CacheOptions,
         configCacheEnabled: Bool,
         configCachePath: String?,
-        assetType: String,
+        configPath: String?,
+        asset: ExportConsumer.Asset,
         ui: TerminalUI,
         logger: Logger,
         batchMode: Bool = false
@@ -41,7 +44,8 @@ struct VersionTrackingConfig {
         self.cacheOptions = cacheOptions
         self.configCacheEnabled = configCacheEnabled
         self.configCachePath = configCachePath
-        self.assetType = assetType
+        self.configPath = configPath
+        self.asset = asset
         self.ui = ui
         self.logger = logger
         self.batchMode = batchMode
@@ -62,6 +66,7 @@ enum VersionTrackingHelper {
             return .proceed(
                 manager: createDummyManager(
                     client: config.client,
+                    consumer: ExportConsumer(configPath: config.configPath, asset: config.asset),
                     logger: config.logger,
                     batchMode: config.batchMode
                 ),
@@ -72,6 +77,7 @@ enum VersionTrackingHelper {
         let cachePath = config.cacheOptions.resolvePath(configPath: config.configCachePath)
         let manager = ImageTrackingManager(
             client: config.client,
+            consumer: ExportConsumer(configPath: config.configPath, asset: config.asset),
             cachePath: cachePath,
             logger: config.logger,
             batchMode: config.batchMode
@@ -84,10 +90,14 @@ enum VersionTrackingHelper {
             try await manager.checkForChanges(fileIds: fileIds, force: config.cacheOptions.force)
         }
 
+        if config.cacheOptions.force {
+            try manager.forgetLastExport()
+        }
+
         return handleResult(
             result,
             manager: manager,
-            assetType: config.assetType,
+            assetType: config.asset.title,
             cacheOptions: config.cacheOptions,
             ui: config.ui
         )
@@ -144,21 +154,30 @@ enum VersionTrackingHelper {
     /// Creates a dummy manager for when cache is disabled (no-op for updateCache).
     private static func createDummyManager(
         client: Client,
+        consumer: ExportConsumer,
         logger: Logger,
         batchMode: Bool = false
     ) -> ImageTrackingManager {
         // When cache is disabled, we still return a manager but won't call updateCache
-        ImageTrackingManager(client: client, cachePath: nil, logger: logger, batchMode: batchMode)
+        ImageTrackingManager(client: client, consumer: consumer, logger: logger, batchMode: batchMode)
     }
 
-    /// Updates cache after successful export if versions are available.
-    /// In batch mode, defers cache save to the batch orchestrator.
-    static func updateCacheIfNeeded(
-        manager: ImageTrackingManager?,
-        versions: [FileVersionInfo]
-    ) throws {
-        guard let manager, !versions.isEmpty else { return }
-        // Pass manager's batchMode flag to defer saves in batch mode
-        try manager.updateCache(with: versions, batchMode: manager.batchMode)
+    /// Saves a successful export to the cache.
+    ///
+    /// A filtered export writes only a part of the assets, so it leaves the cache unchanged.
+    /// Otherwise the next full export would find no changes and skip the other assets.
+    ///
+    /// - Returns: The saved record, or nil when the cache is off or the export has a filter.
+    ///   In batch mode, `BatchSession` saves the record.
+    static func recordExport(
+        manager: ImageTrackingManager,
+        versions: [FileVersionInfo],
+        nodeHashes: [String: [NodeId: String]] = [:],
+        filter: String? = nil
+    ) throws -> ExportRecord? {
+        guard !versions.isEmpty, filter == nil else { return nil }
+        let record = manager.makeRecord(versions: versions, nodeHashes: nodeHashes)
+        try manager.save(record)
+        return record
     }
 }

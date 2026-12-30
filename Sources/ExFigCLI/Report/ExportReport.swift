@@ -77,7 +77,7 @@ struct ExportReport: Encodable {
 /// Asset counts for a single export command report.
 ///
 /// Separate from `ExportStats` (which contains batch-only fields like
-/// `computedNodeHashes` and `granularCacheStats` that are not `Codable`).
+/// `records` and `granularCacheStats` that are not `Codable`).
 struct ReportStats: Encodable {
     let colors: Int
     let icons: Int

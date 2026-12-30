@@ -20,7 +20,7 @@ final class VersionTrackingConfigTests: XCTestCase {
             cacheOptions: CacheOptions(),
             configCacheEnabled: false,
             configCachePath: nil,
-            assetType: "Icons",
+            configPath: "exfig.pkl", asset: .icons,
             ui: ui,
             logger: Logger(label: "test")
         )
@@ -37,7 +37,7 @@ final class VersionTrackingConfigTests: XCTestCase {
             cacheOptions: CacheOptions(),
             configCacheEnabled: false,
             configCachePath: nil,
-            assetType: "Colors",
+            configPath: "exfig.pkl", asset: .colors,
             ui: ui,
             logger: Logger(label: "test"),
             batchMode: true
@@ -55,7 +55,7 @@ final class VersionTrackingConfigTests: XCTestCase {
             cacheOptions: CacheOptions(),
             configCacheEnabled: false,
             configCachePath: nil,
-            assetType: "Colors",
+            configPath: "exfig.pkl", asset: .colors,
             ui: ui,
             logger: Logger(label: "test")
         )
@@ -66,14 +66,14 @@ final class VersionTrackingConfigTests: XCTestCase {
             cacheOptions: CacheOptions(),
             configCacheEnabled: false,
             configCachePath: nil,
-            assetType: "Icons",
+            configPath: "exfig.pkl", asset: .icons,
             ui: ui,
             logger: Logger(label: "test")
         )
 
         // Then: Asset types are preserved
-        XCTAssertEqual(colorsConfig.assetType, "Colors")
-        XCTAssertEqual(iconsConfig.assetType, "Icons")
+        XCTAssertEqual(colorsConfig.asset.title, "Colors")
+        XCTAssertEqual(iconsConfig.asset.title, "Icons")
     }
 }
 
@@ -95,7 +95,7 @@ final class VersionTrackingCheckResultTests: XCTestCase {
         // Given: proceed result with manager and versions
         let manager = ImageTrackingManager(
             client: MockClient(),
-            cachePath: nil,
+            consumer: ExportConsumer(config: "exfig.pkl", asset: .icons),
             logger: Logger(label: "test")
         )
         let versions = [

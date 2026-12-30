@@ -52,6 +52,7 @@ exfig batch --cache --experimental-granular-cache --force
 - `Sources/ExFigCLI/Cache/FNV1aHasher.swift` - Pure Swift FNV-1a 64-bit implementation
 - `Sources/FigmaAPI/Model/NodeHashableProperties.swift` - Hashable visual properties struct
 - `Sources/FigmaAPI/Model/FloatNormalization.swift` - Float normalization for stable hashing
+- `Sources/ExFigCLI/Cache/ExportCacheStore.swift` - Cache file: one record for each config and asset type
 - `Sources/ExFigCLI/Batch/SharedGranularCache.swift` - Shared cache struct for batch mode
 - `Sources/ExFigCLI/Batch/BatchContext.swift` - Unified TaskLocal storage for all batch data
 
@@ -62,17 +63,32 @@ across all parallel config workers to avoid race conditions:
 
 1. Cache is loaded once before batch execution and shared via `@TaskLocal`
 2. Workers read from shared cache (no disk I/O during parallel execution)
-3. Workers defer cache saves by passing `batchMode: true` to `ImageTrackingManager.updateCache()`
-4. Workers return both `fileVersions` and computed hashes in `ExportStats`
-5. After batch completes, file versions are merged first, then all hashes are merged and saved once to disk
+3. Workers do not write the cache file in batch mode
+4. Workers return an `ExportRecord` for each asset type in `ExportStats.records`
+5. `BatchSession` applies the records of a config and saves the file when that config is complete
 6. Batch summary shows aggregated granular cache stats: `Granular cache: N nodes skipped, M nodes exported`
 
 This pattern ensures:
 
-- No race conditions from parallel cache writes during execution
-- File version updates don't overwrite nodeHashes prematurely
-- Multiple configs referencing the same Figma file all benefit from granular cache tracking
-- Single atomic save at the end contains both file versions AND nodeHashes
+- No race conditions: `BatchSession` is the only writer
+- One record holds the version and the hashes, so they cannot disagree
+- Each config has its own record, also when many configs read one Figma file
+- A stopped batch keeps the results of the configs that it completed
+
+## Cache File (schema 3)
+
+`ExportCacheStore` keeps one record for each consumer: config + asset type.
+
+```toon
+rules[5]{rule,reason}:
+  One record for each consumer,An export of icons says nothing about images or about a different config
+  A record replaces the previous one,Old hashes can hide a change
+  A filtered export writes no record,It exports only a part of the assets
+  "`--force` forgets the record before the export",A forced export that fails must run again
+  A v1 or v2 file gives an empty cache,It does not say who exported the file
+```
+
+The config key is the path relative to the working directory (`ExportConsumer.configKey`).
 
 ## Light/Dark Pairing (mandatory in single-file mode)
 

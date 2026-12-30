@@ -21,12 +21,17 @@ struct FileIdExtractor {
     /// - Parameter configURLs: URLs to config files.
     /// - Returns: Set of unique file IDs found across all configs.
     func extractUniqueFileIds(from configURLs: [URL]) async -> Set<String> {
-        var fileIds = Set<String>()
+        await extractFileIds(from: configURLs).values.reduce(into: []) { $0.formUnion($1) }
+    }
+
+    /// Extracts the file IDs of each config. A config that does not parse is missing from the result.
+    func extractFileIds(from configURLs: [URL]) async -> [URL: Set<String>] {
+        var fileIds: [URL: Set<String>] = [:]
 
         for configURL in configURLs {
             do {
                 let module: ExFig.ModuleImpl = try await PKLEvaluator.evaluate(configPath: configURL)
-                fileIds.formUnion(module.getFileIds())
+                fileIds[configURL] = module.getFileIds()
             } catch {
                 let name = configURL.lastPathComponent
                 let reason = error.localizedDescription

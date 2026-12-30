@@ -148,29 +148,44 @@ Effect properties hashed: `type`, `radius`, `spread`, `offset`, `color`, `visibl
 - **WHEN** the fill blendMode is changed to MULTIPLY
 - **THEN** the computed hash differs from the original
 
-### Requirement: Cache Schema Migration
+### Requirement: Cache Records per Consumer
 
-The system SHALL migrate cache files from schema version 1 to version 2 preserving existing data.
+The system SHALL store one cache record for each config and asset type.
 
-#### Scenario: Schema v1 to v2 migration
+#### Scenario: Two asset types read one Figma file
 
-- **GIVEN** a cache file with schema version 1
-- **WHEN** the cache is loaded with granular tracking enabled
-- **THEN** the schema is upgraded to version 2
-- **AND** existing file version data is preserved
-- **AND** `nodeHashes` field is initialized as empty for each file
+- **GIVEN** `exfig icons --cache` exported file "library.fig"
+- **WHEN** `exfig images --cache` is executed for the same file version
+- **THEN** the images are exported
 
-#### Scenario: Schema v2 backward compatibility
+#### Scenario: One config of a batch fails
 
-- **GIVEN** a cache file with schema version 2 and node hashes
-- **WHEN** loaded by a version without granular support
-- **THEN** the cache loads successfully
-- **AND** node hashes are ignored (file-level tracking only)
+- **GIVEN** two configs read the same Figma file
+- **AND** the export of the second config fails
+- **WHEN** `exfig batch --cache` is executed again
+- **THEN** the first config is skipped
+- **AND** the second config is exported
+
+#### Scenario: Filtered export
+
+- **WHEN** `exfig icons "home" --cache` is executed
+- **THEN** the cache is not changed
+
+### Requirement: Cache Schema Version
+
+The system SHALL ignore a cache file with a schema version other than 3.
+
+#### Scenario: Cache file of an older version
+
+- **GIVEN** a cache file with schema version 1 or 2
+- **WHEN** the cache is loaded
+- **THEN** the cache is empty
+- **AND** the next export is a full export
 
 #### Scenario: Force flag clears node hashes
 
 - **GIVEN** a cache file with node hashes
 - **WHEN** `exfig icons --cache --force` is executed
-- **THEN** all node hashes for the file are cleared
+- **THEN** the cache record of the icons is removed before the export
 - **AND** full export is performed
 - **AND** new hashes are computed and stored

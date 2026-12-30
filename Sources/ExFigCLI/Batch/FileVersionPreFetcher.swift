@@ -15,7 +15,7 @@ struct PreFetchConfiguration {
 
     /// Optional cache for smart component pre-fetch optimization.
     /// When provided, components are only fetched for files with changed versions.
-    let cache: ImageTrackingCache?
+    let cache: ExportCacheStore?
 
     init(
         configs: [ConfigFile],
@@ -24,7 +24,7 @@ struct PreFetchConfiguration {
         verbose: Bool,
         rateLimiter: SharedRateLimiter,
         retryPolicy: RetryPolicy,
-        cache: ImageTrackingCache? = nil
+        cache: ExportCacheStore? = nil
     ) {
         self.configs = configs
         self.cacheEnabled = cacheEnabled
@@ -136,7 +136,8 @@ struct FileVersionPreFetcher {
         }
 
         // Extract unique file IDs from all configs
-        let uniqueFileIds = await extractUniqueFileIds(from: configuration)
+        let configFileIds = await FileIdExtractor().extractFileIds(from: configuration.configs.map(\.url))
+        let uniqueFileIds = configFileIds.values.reduce(into: Set<String>()) { $0.formUnion($1) }
         guard !uniqueFileIds.isEmpty else {
             return PreFetchResult(versions: nil, components: nil, nodes: nil)
         }
@@ -153,7 +154,7 @@ struct FileVersionPreFetcher {
         do {
             return try await performSmartPreFetch(
                 preFetcher: preFetcher,
-                fileIds: uniqueFileIds,
+                configFileIds: configFileIds,
                 cache: configuration.cache,
                 verbose: configuration.verbose,
                 ui: ui
@@ -162,13 +163,6 @@ struct FileVersionPreFetcher {
             ui.warning("Pre-fetch failed: \(error.bestDescription)")
             return PreFetchResult(versions: nil, components: nil, nodes: nil)
         }
-    }
-
-    /// Extracts unique file IDs from configuration.
-    private static func extractUniqueFileIds(from configuration: PreFetchConfiguration) async -> Set<String> {
-        let extractor = FileIdExtractor()
-        let configURLs = configuration.configs.map(\.url)
-        return await extractor.extractUniqueFileIds(from: configURLs)
     }
 
     /// Creates a rate-limited pre-fetcher.
@@ -194,19 +188,21 @@ struct FileVersionPreFetcher {
     /// Performs smart two-phase pre-fetch.
     private static func performSmartPreFetch(
         preFetcher: FileVersionPreFetcher,
-        fileIds: Set<String>,
-        cache: ImageTrackingCache?,
+        configFileIds: [URL: Set<String>],
+        cache: ExportCacheStore?,
         verbose: Bool,
         ui: TerminalUI
     ) async throws -> PreFetchResult {
         // Phase 1: Fetch only metadata (fast)
-        let versions = try await preFetcher.preFetch(fileIds: fileIds)
+        let versions = try await preFetcher.preFetch(
+            fileIds: configFileIds.values.reduce(into: []) { $0.formUnion($1) }
+        )
 
         // Phase 2: Determine which files need components
         let filesNeedingComponents = determineFilesNeedingComponents(
             versions: versions,
+            configFileIds: configFileIds,
             cache: cache,
-            allFileIds: fileIds,
             verbose: verbose,
             ui: ui
         )
@@ -223,28 +219,32 @@ struct FileVersionPreFetcher {
     }
 
     /// Determines which files need components based on cache state.
-    private static func determineFilesNeedingComponents(
+    static func determineFilesNeedingComponents(
         versions: PreFetchedFileVersions,
-        cache: ImageTrackingCache?,
-        allFileIds: Set<String>,
+        configFileIds: [URL: Set<String>],
+        cache: ExportCacheStore?,
         verbose: Bool,
         ui: TerminalUI
     ) -> Set<String> {
         guard let cache else {
             // No cache = need all components (first run)
-            return allFileIds
+            return Set(versions.allFileIds)
         }
 
-        // Smart mode: only fetch components for changed files
+        // Smart mode: only fetch components for files that at least one config must export
         let changedFiles = Set(
             versions.allFileIds.filter { fileId in
                 guard let metadata = versions.metadata(for: fileId) else { return false }
-                return cache.needsExport(fileId: fileId, currentVersion: metadata.version)
+                return configFileIds.contains { url, fileIds in
+                    fileIds.contains(fileId) && !cache.isUpToDate(
+                        fileId: fileId, version: metadata.version, config: ExportConsumer.configKey(for: url.path)
+                    )
+                }
             }
         )
 
         if verbose {
-            let unchangedCount = allFileIds.count - changedFiles.count
+            let unchangedCount = versions.allFileIds.count - changedFiles.count
             if unchangedCount > 0 {
                 ui.info("\(unchangedCount) file(s) unchanged, skipping components fetch")
             }

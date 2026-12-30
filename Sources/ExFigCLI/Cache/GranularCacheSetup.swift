@@ -18,16 +18,14 @@ enum GranularCacheHelper {
     ///   - trackingManager: The image tracking manager.
     ///   - cacheOptions: CLI cache options.
     ///   - configCacheEnabled: Whether cache is enabled in config.
-    ///   - params: Export parameters (for file IDs).
     ///   - ui: Terminal UI for warnings.
     /// - Returns: Granular cache setup result.
     static func setup(
         trackingManager: ImageTrackingManager,
         cacheOptions: CacheOptions,
         configCacheEnabled: Bool,
-        params: ExFig.ModuleImpl,
         ui: TerminalUI
-    ) throws -> GranularCacheSetup {
+    ) -> GranularCacheSetup {
         // Check for granular cache warning
         if let warning = cacheOptions.granularCacheWarning(configEnabled: configCacheEnabled) {
             ui.warning(warning)
@@ -36,14 +34,7 @@ enum GranularCacheHelper {
         // Determine if granular cache is enabled
         let enabled = cacheOptions.isGranularCacheEnabled(configEnabled: configCacheEnabled)
 
-        // Clear node hashes if --force flag is set
-        if cacheOptions.force, enabled {
-            let fileIds = (params.figma?.lightFileId.map { [$0] } ?? []) +
-                (params.figma?.darkFileId.map { [$0] } ?? [])
-            for fileId in fileIds {
-                try trackingManager.clearNodeHashes(fileId: fileId)
-            }
-        }
+        // With --force, the tracking manager has no hashes, so each node counts as changed.
 
         // Create granular cache manager if enabled
         let manager: GranularCacheManager? = enabled
