@@ -103,11 +103,6 @@ private extension AndroidImagesExporter {
         }
 
         let (lightDir, darkDir) = outputDirectories(entry: entry, platformConfig: platformConfig)
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: lightDir.path)
-            try? FileManager.default.removeItem(atPath: darkDir.path)
-        }
-
         var allFiles = localFiles.map { file -> FileContents in
             let dir = file.dark ? darkDir : lightDir
             let source = file.destination.url.deletingPathExtension().appendingPathExtension("xml")
@@ -121,6 +116,11 @@ private extension AndroidImagesExporter {
         )
 
         let filesToWrite = allFiles
+        if context.filter == nil {
+            context.outputCleaner.clean(lightDir)
+            context.outputCleaner.clean(darkDir)
+        }
+
         try await context.withSpinner("Writing files to Android project...") {
             try context.writeFiles(filesToWrite)
         }
@@ -155,9 +155,7 @@ private extension AndroidImagesExporter {
             progressTitle: "Rasterizing SVGs to WebP"
         )
 
-        let resolvedMainRes = resolveAndCleanOutput(
-            entry: entry, platformConfig: platformConfig, context: context
-        )
+        let resolvedMainRes = entry.resolvedMainRes(fallback: platformConfig.mainRes)
 
         let isSingleScale = scales.count == 1
         var collectedFiles: [FileContents] = []
@@ -185,6 +183,8 @@ private extension AndroidImagesExporter {
         )
 
         let finalFiles = collectedFiles
+
+        cleanOutput(entry: entry, mainRes: resolvedMainRes, context: context)
 
         try await context.withSpinner("Writing files to Android project...") {
             try context.writeFiles(finalFiles)
@@ -219,9 +219,7 @@ private extension AndroidImagesExporter {
             progressTitle: "Rasterizing SVGs to PNG"
         )
 
-        let resolvedMainRes = resolveAndCleanOutput(
-            entry: entry, platformConfig: platformConfig, context: context
-        )
+        let resolvedMainRes = entry.resolvedMainRes(fallback: platformConfig.mainRes)
 
         let isSingleScale = scales.count == 1
         var collectedFiles: [FileContents] = []
@@ -250,6 +248,8 @@ private extension AndroidImagesExporter {
         )
 
         let finalFiles = collectedFiles
+
+        cleanOutput(entry: entry, mainRes: resolvedMainRes, context: context)
 
         try await context.withSpinner("Writing files to Android project...") {
             try context.writeFiles(finalFiles)
@@ -285,9 +285,7 @@ private extension AndroidImagesExporter {
             progressTitle: "Converting to WebP"
         )
 
-        let resolvedMainRes = resolveAndCleanOutput(
-            entry: entry, platformConfig: platformConfig, context: context
-        )
+        let resolvedMainRes = entry.resolvedMainRes(fallback: platformConfig.mainRes)
 
         let scales = entry.effectiveScales
         let isSingleScale = scales.count == 1
@@ -308,6 +306,8 @@ private extension AndroidImagesExporter {
         )
 
         let filesToWrite = allFiles
+        cleanOutput(entry: entry, mainRes: resolvedMainRes, context: context)
+
         try await context.withSpinner("Writing files to Android project...") {
             try context.writeFiles(filesToWrite)
         }
@@ -334,9 +334,7 @@ private extension AndroidImagesExporter {
         let localFiles = try await context.downloadFiles(remoteFiles, progressTitle: "Downloading images")
         try context.writeFiles(localFiles)
 
-        let resolvedMainRes = resolveAndCleanOutput(
-            entry: entry, platformConfig: platformConfig, context: context
-        )
+        let resolvedMainRes = entry.resolvedMainRes(fallback: platformConfig.mainRes)
 
         let scales = entry.effectiveScales
         let isSingleScale = scales.count == 1
@@ -357,6 +355,8 @@ private extension AndroidImagesExporter {
         )
 
         let filesToWrite = allFiles
+        cleanOutput(entry: entry, mainRes: resolvedMainRes, context: context)
+
         try await context.withSpinner("Writing files to Android project...") {
             try context.writeFiles(filesToWrite)
         }
@@ -413,19 +413,11 @@ private extension AndroidImagesExporter {
 // MARK: - Output Directory
 
 private extension AndroidImagesExporter {
-    /// Resolves the main res path from entry override or platform config fallback,
-    /// and cleans the output directory when no filter is active.
-    func resolveAndCleanOutput(
-        entry: AndroidImagesEntry,
-        platformConfig: AndroidPlatformConfig,
-        context: some ImagesExportContext
-    ) -> URL {
-        let resolvedMainRes = entry.resolvedMainRes(fallback: platformConfig.mainRes)
-        if context.filter == nil {
-            let outputDir = resolvedMainRes.appendingPathComponent(entry.output)
-            try? FileManager.default.removeItem(atPath: outputDir.path)
-        }
-        return resolvedMainRes
+    /// Cleans the output directory when no filter is active.
+    /// Call it directly before the write, when the new files are ready.
+    func cleanOutput(entry: AndroidImagesEntry, mainRes: URL, context: some ImagesExportContext) {
+        guard context.filter == nil else { return }
+        context.outputCleaner.clean(mainRes.appendingPathComponent(entry.output))
     }
 }
 

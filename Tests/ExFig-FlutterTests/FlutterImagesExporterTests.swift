@@ -285,6 +285,7 @@ final class FlutterDarkModeEndToEndTests: XCTestCase {
 
 /// Mock ImagesExportContext for testing.
 struct MockFlutterImagesExportContext: ImagesExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

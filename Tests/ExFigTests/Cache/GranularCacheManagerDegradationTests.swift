@@ -33,7 +33,7 @@ final class GranularCacheManagerDegradationTests: XCTestCase {
         )
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
         let componentDict = Dictionary(uniqueKeysWithValues: components.map { ($0.nodeId, $0) })
@@ -58,14 +58,14 @@ final class GranularCacheManagerDegradationTests: XCTestCase {
         mockClient.setResponse(nodes, for: NodesEndpoint.self)
 
         var cache = ImageTrackingCache()
-        cache.updateFileVersion(fileId: "file123", version: "v1")
+        cache.files["file123"] = CachedFileInfo(version: "v1")
 
         let manager = GranularCacheManager(client: mockClient, cache: cache)
         let componentDict = Dictionary(uniqueKeysWithValues: components.map { ($0.nodeId, $0) })
         let firstResult = try await manager.filterChangedComponents(
             fileId: "file123", components: componentDict
         )
-        cache.updateNodeHashes(fileId: "file123", hashes: firstResult.computedHashes)
+        cache.files["file123"]?.nodeHashes = firstResult.computedHashes
 
         // Now API fails on second run
         mockClient.setError(

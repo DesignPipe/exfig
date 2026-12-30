@@ -102,11 +102,6 @@ private extension AndroidIconsExporter {
         let (lightDir, darkDir) = AndroidIconsHelpers.outputDirectories(
             entry: entry, platformConfig: platformConfig
         )
-        if context.filter == nil {
-            try? FileManager.default.removeItem(atPath: lightDir.path)
-            try? FileManager.default.removeItem(atPath: darkDir.path)
-        }
-
         let xmlFiles = AndroidIconsHelpers.mapToXMLFiles(
             localFiles: localFiles, lightDir: lightDir, darkDir: darkDir
         )
@@ -130,6 +125,11 @@ private extension AndroidIconsExporter {
         }
 
         let filesToWrite = allFiles
+        if context.filter == nil {
+            context.outputCleaner.clean(lightDir)
+            context.outputCleaner.clean(darkDir)
+        }
+
         try await context.withSpinner("Writing files to Android project...") {
             try context.writeFiles(filesToWrite)
         }
@@ -223,11 +223,10 @@ private extension AndroidIconsExporter {
         try context.writeFiles(localFiles)
 
         // Convert SVGs to ImageVector Kotlin files
+        let outputDirectory = srcDirectory.appendingPathComponent(
+            packageName.replacingOccurrences(of: ".", with: "/")
+        )
         let kotlinFiles = try await context.withSpinner("Converting SVGs to ImageVector...") {
-            let outputDirectory = srcDirectory.appendingPathComponent(
-                packageName.replacingOccurrences(of: ".", with: "/")
-            )
-
             let exporter = AndroidImageVectorExporter(
                 outputDirectory: outputDirectory,
                 config: .init(
@@ -256,10 +255,6 @@ private extension AndroidIconsExporter {
                 context.warning("\(failedCount) icon(s) skipped due to read failures")
             }
 
-            if context.filter == nil {
-                try? FileManager.default.removeItem(atPath: outputDirectory.path)
-            }
-
             return try await exporter.exportAsync(svgFiles: svgFiles)
         }
 
@@ -272,6 +267,10 @@ private extension AndroidIconsExporter {
         }
 
         let filesToWrite = allKotlinFiles
+        if context.filter == nil {
+            context.outputCleaner.clean(outputDirectory)
+        }
+
         try await context.withSpinner("Writing Kotlin files to Android project...") {
             try context.writeFiles(filesToWrite)
         }

@@ -85,7 +85,7 @@ Long-running exports create checkpoints for recovery after interruption:
 exfig batch ./configs/ --resume
 ```
 
-Checkpoints are stored in `.exfig-checkpoint.json`, expire after 24 hours, and are deleted on
+Checkpoints are stored in `.exfig-batch-checkpoint.json`, expire after 24 hours, and are deleted on
 successful completion.
 
 ## JSON Reports

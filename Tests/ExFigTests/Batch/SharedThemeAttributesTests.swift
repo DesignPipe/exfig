@@ -152,6 +152,7 @@ final class SharedThemeAttributesTests: XCTestCase {
         stylesContent: String = "        <item name=\"colorTest\">@color/test</item>"
     ) -> ThemeAttributesCollection {
         ThemeAttributesCollection(
+            configPath: "exfig.pkl",
             themeName: themeName,
             markerStart: "FIGMA COLORS MARKER START",
             markerEnd: "FIGMA COLORS MARKER END",

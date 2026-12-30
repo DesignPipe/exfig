@@ -8,6 +8,10 @@ import Foundation
 /// Extends `ExportContext` with images-specific functionality
 /// like loading images from Figma frames and format conversion.
 public protocol ImagesExportContext: ExportContext {
+    /// Removes the previous output when the new files are ready.
+    /// The entries of one export share this object.
+    var outputCleaner: OutputDirectoryCleaner { get }
+
     /// Loads images from a Figma frame.
     ///
     /// - Parameter source: Images source configuration.

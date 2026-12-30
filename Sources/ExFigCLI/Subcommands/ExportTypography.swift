@@ -58,10 +58,10 @@ extension ExFigCommand {
             )
         }
 
-        /// Export result for batch mode (includes file versions for deferred cache save).
+        /// Export result for batch mode (includes the cache record that the batch saves).
         struct TypographyExportResult {
             let count: Int
-            let fileVersions: [FileVersionInfo]?
+            let record: ExportRecord?
         }
 
         /// Performs the actual export and returns the number of exported text styles.
@@ -92,7 +92,7 @@ extension ExFigCommand {
                     cacheOptions: cacheOptions,
                     configCacheEnabled: options.params.common?.cache?.isEnabled ?? false,
                     configCachePath: options.params.common?.cache?.path,
-                    assetType: "Typography",
+                    configPath: options.input, asset: .typography,
                     ui: ui,
                     logger: logger,
                     batchMode: batchMode
@@ -100,7 +100,7 @@ extension ExFigCommand {
             )
 
             guard case let .proceed(trackingManager, fileVersions) = versionCheck else {
-                return TypographyExportResult(count: 0, fileVersions: nil)
+                return TypographyExportResult(count: 0, record: nil)
             }
 
             // Suppress version message in batch mode (check via BatchSharedState)
@@ -140,11 +140,10 @@ extension ExFigCommand {
                 totalCount += count
             }
 
-            // Update cache after successful export (deferred in batch mode)
-            try VersionTrackingHelper.updateCacheIfNeeded(manager: trackingManager, versions: fileVersions)
-
-            // Return file versions only in batch mode (for deferred batch-level cache save)
-            return TypographyExportResult(count: totalCount, fileVersions: batchMode ? fileVersions : nil)
+            let record = try VersionTrackingHelper.recordExport(
+                manager: trackingManager, versions: fileVersions
+            )
+            return TypographyExportResult(count: totalCount, record: record)
         }
     }
 }

@@ -167,7 +167,7 @@ Long-running exports create checkpoints for resumption:
 # Resume interrupted export
 exfig icons --resume
 
-# Checkpoints stored in: .exfig-checkpoint.json
+# Checkpoints stored in: .exfig-batch-checkpoint.json
 # Checkpoints expire after 24 hours
 # Successful completion deletes the checkpoint
 ```

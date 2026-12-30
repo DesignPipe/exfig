@@ -107,6 +107,7 @@ extension ExFigCommand.ExportColors {
         if let collector = SharedThemeAttributesStorage.collector {
             // Batch mode: collect for later merge
             let collection = ThemeAttributesCollection(
+                configPath: options.input ?? "",
                 themeName: config.themeName,
                 markerStart: config.resolvedMarkerStart,
                 markerEnd: config.resolvedMarkerEnd,

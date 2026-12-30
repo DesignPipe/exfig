@@ -48,6 +48,7 @@ final class WebIconsExporterTests: XCTestCase {
 
 /// Mock IconsExportContext for testing.
 struct MockWebIconsExportContext: IconsExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

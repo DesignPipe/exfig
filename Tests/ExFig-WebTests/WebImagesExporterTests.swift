@@ -48,6 +48,7 @@ final class WebImagesExporterTests: XCTestCase {
 
 /// Mock ImagesExportContext for testing.
 struct MockWebImagesExportContext: ImagesExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 

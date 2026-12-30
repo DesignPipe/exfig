@@ -23,16 +23,16 @@ struct FileVersionInfo {
     let needsExport: Bool
 }
 
-/// Manages Figma file version tracking and caching.
+/// Tracks the Figma file versions that one consumer (config + asset type) exported.
 /// Used to skip exports when files haven't changed since last export.
 ///
 /// ## Batch Mode
 ///
-/// When `batchMode` is true (detected via `BatchContextStorage.context?.isBatchMode`),
-/// the manager uses shared cache instead of loading from disk, and defers
-/// cache updates to the batch orchestrator.
+/// When `batchMode` is true, the manager reads the shared cache of the batch and does not write the cache file.
+/// `BatchSession` writes it from the records that the export commands return.
 final class ImageTrackingManager: @unchecked Sendable {
     private let client: Client
+    private let consumer: ExportConsumer
     private let cachePath: URL
     private let logger: Logger
     private var cache: ImageTrackingCache
@@ -43,10 +43,19 @@ final class ImageTrackingManager: @unchecked Sendable {
     /// Creates a new tracking manager.
     /// - Parameters:
     ///   - client: Figma API client for fetching file metadata.
+    ///   - configPath: Path of the config file (nil uses the default name).
+    ///   - asset: The asset type of the export.
     ///   - cachePath: Path to the cache file (nil uses default).
     ///   - logger: Logger for debug output.
     ///   - batchMode: If true, uses shared cache and defers saves.
-    init(client: Client, cachePath: String? = nil, logger: Logger, batchMode: Bool = false) {
+    init(
+        client: Client,
+        configPath: String?,
+        asset: ExportConsumer.Asset,
+        cachePath: String? = nil,
+        logger: Logger,
+        batchMode: Bool = false
+    ) {
         self.client = client
         self.logger = logger
         self.batchMode = batchMode
@@ -54,11 +63,14 @@ final class ImageTrackingManager: @unchecked Sendable {
         // In batch mode, use shared cache if available
         if batchMode, let shared = BatchContextStorage.context?.granularCache {
             self.cachePath = shared.cachePath
-            cache = shared.cache
+            consumer = ExportConsumer(configPath: configPath, asset: asset, cachePath: shared.cachePath)
+            cache = shared.cache.cache(for: consumer)
             logger.debug("Using shared granular cache (batch mode)")
         } else {
-            self.cachePath = ImageTrackingCache.resolvePath(customPath: cachePath)
-            cache = ImageTrackingCache.load(from: self.cachePath)
+            let path = ExportCacheStore.resolvePath(customPath: cachePath)
+            self.cachePath = path
+            consumer = ExportConsumer(configPath: configPath, asset: asset, cachePath: path)
+            cache = ExportCacheStore.load(from: path).cache(for: consumer)
         }
     }
 
@@ -139,46 +151,35 @@ final class ImageTrackingManager: @unchecked Sendable {
 
     // MARK: - Cache Management
 
-    /// Updates cache after successful export.
-    /// - Parameters:
-    ///   - fileInfos: File version information to cache.
-    ///   - batchMode: If true, defers saving to disk (batch orchestrator handles final save).
-    func updateCache(with fileInfos: [FileVersionInfo], batchMode: Bool = false) throws {
-        for info in fileInfos {
-            cache.updateFileVersion(
-                fileId: info.fileId,
-                version: info.currentVersion,
-                fileName: info.fileName
-            )
-        }
-
-        if !batchMode {
-            try cache.save(to: cachePath)
-            logger.info("Cache updated at \(cachePath.path)")
-        } else {
-            logger.debug("Cache update deferred (batch mode, \(fileInfos.count) files)")
-        }
+    /// Makes the cache record of a complete export.
+    func makeRecord(versions: [FileVersionInfo], nodeHashes: [String: [NodeId: String]] = [:]) -> ExportRecord {
+        ExportRecord(consumer: consumer, versions: versions, nodeHashes: nodeHashes)
     }
 
-    /// Updates cache for a single file after successful export.
-    /// - Parameters:
-    ///   - fileId: The Figma file ID.
-    ///   - version: The file version.
-    ///   - fileName: Optional file name.
-    ///   - batchMode: If true, defers saving to disk (batch orchestrator handles final save).
-    func updateCache(fileId: String, version: String, fileName: String? = nil, batchMode: Bool = false) throws {
-        cache.updateFileVersion(fileId: fileId, version: version, fileName: fileName)
-
-        if !batchMode {
-            try cache.save(to: cachePath)
-        }
+    /// Saves the record of a complete export. In batch mode, `BatchSession` does this.
+    func save(_ record: ExportRecord) throws {
+        guard !batchMode else { return }
+        try updateStore { $0.apply(record) }
+        logger.info("Cache updated at \(cachePath.path)")
     }
 
-    /// Clears all cached data.
-    func clearCache() throws {
+    /// Forgets the last export, because a forced export is about to replace its output.
+    /// If the forced export fails, the next run must not skip it.
+    /// In batch mode, `BatchCore` does this for the cache file.
+    ///
+    /// - Parameter isFiltered: The export replaces only a part of the assets. The cache file keeps the record.
+    func forgetLastExport(isFiltered: Bool = false) throws {
+        guard !cache.files.isEmpty else { return }
         cache = ImageTrackingCache()
-        try cache.save(to: cachePath)
-        logger.info("Cache cleared")
+        guard !batchMode, !isFiltered else { return }
+        try updateStore { $0.forget(consumer) }
+    }
+
+    /// Changes the cache file. Reads it again first, to keep the exports of the other consumers.
+    private func updateStore(_ change: (inout ExportCacheStore) -> Void) throws {
+        var store = ExportCacheStore.load(from: cachePath)
+        change(&store)
+        try store.save(to: cachePath)
     }
 
     /// Returns the current cache path.
@@ -186,47 +187,9 @@ final class ImageTrackingManager: @unchecked Sendable {
         cachePath
     }
 
-    // MARK: - Granular Cache Operations
-
     /// Creates a GranularCacheManager using this manager's cache.
     func createGranularCacheManager() -> GranularCacheManager {
         GranularCacheManager(client: client, cache: cache)
-    }
-
-    /// Updates node hashes for a file after successful export.
-    ///
-    /// In batch mode, this is a no-op — the caller is responsible for collecting
-    /// hashes via `ExportStats.computedNodeHashes` and the batch orchestrator
-    /// will merge and save them after all configs complete.
-    ///
-    /// - Parameters:
-    ///   - fileId: The Figma file ID.
-    ///   - hashes: Map of node ID to computed hash.
-    func updateNodeHashes(fileId: String, hashes: [NodeId: String]) throws {
-        guard !batchMode else {
-            logger.debug("Skipping node hash save in batch mode (\(hashes.count) hashes for \(fileId))")
-            return
-        }
-
-        cache.updateNodeHashes(fileId: fileId, hashes: hashes)
-        try cache.save(to: cachePath)
-        logger.debug("Updated \(hashes.count) node hashes for \(fileId)")
-    }
-
-    /// Clears node hashes for a file (used with --force flag).
-    ///
-    /// In batch mode, this updates only the in-memory cache (shared).
-    /// The batch orchestrator handles final persistence.
-    func clearNodeHashes(fileId: String) throws {
-        if batchMode {
-            // In batch mode, just log — force clears are handled at batch start
-            logger.debug("Force flag: node hashes will be cleared for \(fileId)")
-            return
-        }
-
-        cache.clearNodeHashes(fileId: fileId)
-        try cache.save(to: cachePath)
-        logger.debug("Cleared node hashes for \(fileId)")
     }
 }
 

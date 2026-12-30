@@ -48,6 +48,7 @@ final class AndroidImagesExporterTests: XCTestCase {
 
 /// Mock ImagesExportContext for testing.
 struct MockAndroidImagesExportContext: ImagesExportContext {
+    let outputCleaner = OutputDirectoryCleaner()
     var isBatchMode: Bool = false
     var filter: String?
 
