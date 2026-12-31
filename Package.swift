@@ -23,7 +23,7 @@ var packageDependencies: [Package.Dependency] = [
     // Stay on 0.8.x until a release compiles on Windows.
     .package(url: "https://github.com/apple/pkl-swift", .upToNextMinor(from: "0.8.2")),
     .package(url: "https://github.com/DesignPipe/swift-svgkit.git", from: "0.3.0"),
-    .package(url: "https://github.com/DesignPipe/swift-figma-api.git", from: "0.5.0"),
+    .package(url: "https://github.com/DesignPipe/swift-figma-api.git", from: "0.5.1"),
     .package(url: "https://github.com/DesignPipe/swift-penpot-api.git", from: "0.1.1"),
 ]
 
