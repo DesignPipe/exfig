@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.2.0] - 2026-12-31
+
+### Bug Fixes
+
+- **cli**: Do not skip configs whose export failed  by @alexey1312 in [#96](https://github.com/DesignPipe/exfig/pull/96)
+
+- **deps**: Keep the Figma token on the Figma host after a redirect  by @alexey1312 in [#97](https://github.com/DesignPipe/exfig/pull/97)
+
+
+### Documentation
+
+- State that the exfig: scheme needs ExFig 4.1.0  by @alexey1312 in [#93](https://github.com/DesignPipe/exfig/pull/93)
+
+
+### Features
+
+- **cli**: Support Figma OAuth tokens  by @StanislavPlotnikov-inDriver in [#95](https://github.com/DesignPipe/exfig/pull/95)
+
+
+### Other
+
+- **deps**: Use the shared mise tool lists  by @alexey1312 in [#94](https://github.com/DesignPipe/exfig/pull/94)
+
+
 ## [4.1.0] - 2026-12-22
 
 ### Bug Fixes
