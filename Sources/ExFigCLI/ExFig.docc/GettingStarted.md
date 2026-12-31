@@ -80,6 +80,13 @@ Or pass it directly to commands:
 FIGMA_PERSONAL_TOKEN="your-token" exfig colors
 ```
 
+### OAuth Token
+
+If you have an OAuth 2 access token from a Figma OAuth app, set `FIGMA_OAUTH_TOKEN` instead. ExFig sends it as
+`Authorization: Bearer`. If both variables are set, ExFig uses `FIGMA_OAUTH_TOKEN`.
+
+The app needs the scopes `file_content:read`, `library_content:read` and `file_variables:read`.
+
 ### Penpot Access Token
 
 For Penpot sources, set the `PENPOT_ACCESS_TOKEN` environment variable:

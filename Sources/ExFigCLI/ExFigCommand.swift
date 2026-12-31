@@ -29,7 +29,7 @@ enum ExFigError: LocalizedError {
                 "Components not found in Figma file"
             }
         case .accessTokenNotFound:
-            "FIGMA_PERSONAL_TOKEN is required for Figma sources"
+            "FIGMA_PERSONAL_TOKEN is required for Figma sources (or FIGMA_OAUTH_TOKEN for an OAuth token)"
         case .colorsAssetsFolderNotSpecified:
             "Config missing: ios.colors.assetsFolder"
         case let .configurationError(message):
@@ -91,7 +91,7 @@ struct ExFigCommand: AsyncParsableCommand {
 
         Exports resources (colors, icons, images) from Figma to Xcode / Android Studio / Flutter project.
 
-        Requires FIGMA_PERSONAL_TOKEN environment variable to be set.
+        Requires FIGMA_PERSONAL_TOKEN environment variable to be set, or FIGMA_OAUTH_TOKEN for an OAuth token.
         """,
         version: version,
         subcommands: Self.allSubcommands,

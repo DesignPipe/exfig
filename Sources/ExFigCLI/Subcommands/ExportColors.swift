@@ -49,7 +49,7 @@ extension ExFigCommand {
                 )
             }
             let client = resolveClient(
-                accessToken: options.accessToken,
+                credential: options.credential,
                 timeout: figma?.timeout,
                 rateLimit: figma?.rateLimit,
                 maxRetries: figma?.maxRetries,

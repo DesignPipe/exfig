@@ -21,7 +21,7 @@ Do NOT inject `colorsSource` at context construction time — it breaks multi-so
 
 ## Lazy Figma Client Pattern
 
-`resolveClient(accessToken:...)` accepts `String?`. When nil (no `FIGMA_PERSONAL_TOKEN`), returns `NoTokenFigmaClient()` — a fail-fast client that throws `accessTokenNotFound` on any request. Non-Figma sources never call it. `SourceFactory` also guards the `.figma` branch. This avoids making `Client?` cascade through 20+ type signatures.
+`resolveClient(credential:...)` accepts `FigmaCredential?`. When nil (no `FIGMA_OAUTH_TOKEN` or `FIGMA_PERSONAL_TOKEN`), returns `NoTokenFigmaClient()` — a fail-fast client that throws `accessTokenNotFound` on any request. Non-Figma sources never call it. `SourceFactory` also guards the `.figma` branch. This avoids making `Client?` cascade through 20+ type signatures.
 
 ## RTL Detection Design
 

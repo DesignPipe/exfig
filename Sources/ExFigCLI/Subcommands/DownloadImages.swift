@@ -138,7 +138,7 @@ extension ExFigCommand {
             }
 
             // Validate access token
-            guard let accessToken = options.accessToken else {
+            guard let credential = options.credential else {
                 throw ExFigError.accessTokenNotFound
             }
 
@@ -157,7 +157,7 @@ extension ExFigCommand {
 
             // Create Figma client with fault tolerance.
             // `fetch` is config-free, so config-supplied values are nil and CLI flags / built-in defaults apply.
-            let baseClient = FigmaClient(accessToken: accessToken, timeout: TimeInterval(options.timeout))
+            let baseClient = FigmaClient(credential: credential, timeout: TimeInterval(options.timeout))
             let rateLimiter = faultToleranceOptions.createRateLimiter()
             let effectiveMaxRetries = faultToleranceOptions.effectiveMaxRetries(configValue: nil)
             let client = faultToleranceOptions.createRateLimitedClient(

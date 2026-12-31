@@ -1,5 +1,5 @@
 {
-  "originHash" : "b976411efee2462c72cec1f31b7b22c97df23128969d2aa8510633e5dd81697e",
+  "originHash" : "527dc297d71b5338c13a2e6c9d132fd24ac31344c7b730472f264f282775d1f7",
   "pins" : [
     {
       "identity" : "aexml",
@@ -168,8 +168,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/DesignPipe/swift-figma-api.git",
       "state" : {
-        "revision" : "4aa3b4fa889c4a2da85b7392e4c37d1f1a9928e3",
-        "version" : "0.4.1"
+        "revision" : "93f4a51ecba1e8c2e7adc4056dc14bffd6114cb5",
+        "version" : "0.5.0"
       }
     },
     {

@@ -31,7 +31,7 @@ exfig mcp                   → MCPServe
 Each subcommand composes options via `@OptionGroup`:
 
 - `GlobalOptions` — `--verbose/-v`, `--quiet/-q`
-- `ExFigOptions` — `--input/-i`, validates PKL config, reads FIGMA_PERSONAL_TOKEN (optional — `String?`, not required for non-Figma sources). Use `requireFigmaToken()` when creating `FigmaClient` directly in Download commands.
+- `ExFigOptions` — `--input/-i`, validates PKL config, reads FIGMA_OAUTH_TOKEN or FIGMA_PERSONAL_TOKEN (optional — `FigmaCredential?`, not required for non-Figma sources). Use `requireFigmaCredential()` when creating `FigmaClient` directly in Download commands.
 - `CacheOptions` — `--cache`, `--no-cache`, `--force`, `--experimental-granular-cache`
 - `FaultToleranceOptions` — retry/timeout configuration
 
@@ -43,7 +43,7 @@ Every export subcommand follows the same flow:
 run()
   → initializeTerminalUI(verbose:quiet:)
   → checkSchemaVersionIfNeeded()
-  → resolveClient(accessToken:timeout:options:ui:)
+  → resolveClient(credential:timeout:options:ui:)
   → performExportWithResult(client:ui:context:)
       → VersionTrackingHelper.checkForChanges()  [skip if unchanged]
       → Route to platform-specific export methods
